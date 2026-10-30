@@ -5,6 +5,7 @@ import { NavLink } from "react-router";
 
 import { I18nProvider, LOCALES, useI18n, type LocaleCode } from "@/lib/i18n";
 import { APP_TITLE } from "@/lib/app-config";
+import { usePageStrings } from "@/lib/page-i18n";
 import { TAB_ID } from "@/lib/tab-id";
 import { cn } from "@/lib/utils";
 
@@ -40,10 +41,13 @@ function LanguageSelect() {
 
 function LayoutShell({ children }: LayoutProps) {
   const { t } = useI18n();
+  const page = usePageStrings();
   const navItems = [
     { to: "/", label: t.nav.analyze },
+    { to: "/guided", label: page.nav.guided },
     { to: "/library", label: t.nav.library },
     { to: "/filing", label: t.nav.filing },
+    { to: "/profile", label: page.nav.profile },
   ];
 
   return (
