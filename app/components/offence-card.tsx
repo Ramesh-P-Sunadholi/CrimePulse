@@ -2,6 +2,7 @@ import { IconCheck, IconX } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useI18n } from "@/lib/i18n";
 
 export interface OffenceRecord {
   id: string;
@@ -32,21 +33,23 @@ function Flag({ label, on }: { label: string; on: boolean }) {
 }
 
 export function OffenceCard({
-  offence,
+  offence: source,
   children,
 }: {
   offence: OffenceRecord;
   children?: React.ReactNode;
 }) {
+  const { t, localizeOffence } = useI18n();
+  const offence = localizeOffence(source);
   return (
-    <Card className="shadow-sm">
+    <Card className="relative overflow-hidden border-l-0 shadow-sm before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-primary">
       <CardHeader className="space-y-2 pb-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">
+          <Badge variant="secondary" className="font-medium tracking-wide">
             {offence.act} · {offence.section}
           </Badge>
         </div>
-        <CardTitle className="text-lg font-semibold tracking-tight">
+        <CardTitle className="text-xl font-semibold tracking-tight">
           {offence.title}
         </CardTitle>
         <p className="text-sm leading-relaxed text-muted-foreground">
@@ -54,17 +57,17 @@ export function OffenceCard({
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="rounded-md border border-border bg-muted/40 p-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Punishment
+        <div className="rounded-md border-l-2 border-primary bg-accent/50 px-4 py-3">
+          <p className="records-kicker text-primary">
+            {t.common.punishment}
           </p>
-          <p className="mt-1 text-sm text-foreground">{offence.punishment}</p>
+          <p className="mt-1 text-sm leading-relaxed text-foreground">{offence.punishment}</p>
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
-          <Flag label="Punishable under law" on={offence.isPunishable} />
-          <Flag label="Court can consider the matter" on={offence.courtCanConsider} />
-          <Flag label="Cognizable (police may arrest without warrant)" on={offence.cognizable} />
-          <Flag label="Bailable" on={offence.bailable} />
+          <Flag label={t.flags.punishable} on={offence.isPunishable} />
+          <Flag label={t.flags.courtCanConsider} on={offence.courtCanConsider} />
+          <Flag label={t.flags.cognizable} on={offence.cognizable} />
+          <Flag label={t.flags.bailable} on={offence.bailable} />
         </div>
         {children}
       </CardContent>
