@@ -63,6 +63,26 @@ export default function ProfileRoute() {
       </section>
 
       <section className="space-y-3">
+        <h2 className="records-kicker text-primary">Saved cases</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Link
+            to="/cases?view=all"
+            className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary"
+          >
+            Admin: all users' cases
+            <IconArrowRight className="size-4 text-muted-foreground" />
+          </Link>
+          <Link
+            to="/cases?view=mine"
+            className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary"
+          >
+            User: my cases
+            <IconArrowRight className="size-4 text-muted-foreground" />
+          </Link>
+        </div>
+      </section>
+
+      <section className="space-y-3">
         <h2 className="records-kicker text-primary">{p.quickLinksTitle}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {[
