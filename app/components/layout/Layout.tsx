@@ -94,7 +94,7 @@ function LayoutShell({ children }: LayoutProps) {
               </div>
             </div>
           </header>
-          <main className="agent-native-app-main min-w-0 flex-1 overflow-y-auto overscroll-contain">
+          <main className="records-paper agent-native-app-main min-w-0 flex-1 overflow-y-auto overscroll-contain">
             {children}
           </main>
           <footer className="border-t border-border px-6 py-3 text-center text-xs text-muted-foreground">
