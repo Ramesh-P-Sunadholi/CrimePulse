@@ -49,6 +49,7 @@ function LayoutShell({ children }: LayoutProps) {
     { to: "/library", label: t.nav.library },
     { to: "/filing", label: t.nav.filing },
     { to: "/profile", label: page.nav.profile },
+    { to: "/cases", label: "Saved cases" },
   ];
 
   return (
