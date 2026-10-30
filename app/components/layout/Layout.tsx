@@ -1,5 +1,6 @@
 import { AgentSidebar } from "@agent-native/toolkit/app/chat/AgentSidebar";
 import { HeaderActionsProvider } from "@agent-native/toolkit/app-shell";
+import { IconScale } from "@tabler/icons-react";
 import { NavLink } from "react-router";
 
 import { I18nProvider, LOCALES, useI18n, type LocaleCode } from "@/lib/i18n";
@@ -59,11 +60,16 @@ function LayoutShell({ children }: LayoutProps) {
         ]}
       >
         <div className="flex h-screen w-full flex-col overflow-hidden bg-background text-foreground">
-          <header className="border-b border-border bg-card">
-            <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-6">
-              <span className="font-semibold tracking-tight text-primary">
-                {APP_TITLE}
-              </span>
+          <header className="border-b border-border bg-card/95 backdrop-blur">
+            <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-6">
+              <div className="flex items-center gap-2.5">
+                <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-sm">
+                  <IconScale className="size-4" />
+                </span>
+                <span className="font-semibold tracking-tight text-foreground">
+                  {APP_TITLE}
+                </span>
+              </div>
               <div className="flex items-center gap-3">
                 <nav className="flex items-center gap-1">
                   {navItems.map((item) => (
@@ -73,10 +79,10 @@ function LayoutShell({ children }: LayoutProps) {
                       end={item.to === "/"}
                       className={({ isActive }) =>
                         cn(
-                          "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                          "relative rounded-md px-3 py-1.5 text-sm font-medium transition-colors after:absolute after:inset-x-3 after:-bottom-[1.1rem] after:h-0.5 after:rounded-full after:transition-colors",
                           isActive
-                            ? "bg-accent text-accent-foreground"
-                            : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                            ? "text-primary after:bg-primary"
+                            : "text-muted-foreground after:bg-transparent hover:text-foreground",
                         )
                       }
                     >

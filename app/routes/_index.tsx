@@ -57,22 +57,22 @@ export default function AnalyzeRoute() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-6 py-10">
-      <section className="space-y-4">
-        <div className="flex items-center gap-2 text-sm font-medium text-primary">
+      <section className="space-y-4 border-t-2 border-primary pt-6">
+        <div className="records-kicker flex items-center gap-2 text-primary">
           <IconScale className="size-4" />
           {t.analyze.eyebrow}
         </div>
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+        <h1 className="text-4xl font-semibold leading-tight tracking-tight text-foreground">
           {t.analyze.title}
         </h1>
-        <p className="max-w-2xl text-muted-foreground">{t.analyze.intro}</p>
+        <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">{t.analyze.intro}</p>
         <form className="space-y-3" onSubmit={handleSubmit}>
           <textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             rows={5}
             placeholder={t.analyze.placeholder}
-            className="w-full resize-y rounded-lg border border-input bg-card px-4 py-3 text-sm shadow-sm outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="w-full resize-y rounded-lg border border-input bg-card px-4 py-3 text-sm leading-relaxed shadow-sm outline-none transition-shadow placeholder:text-muted-foreground focus:border-primary focus:shadow-md"
           />
           <div className="flex flex-wrap items-center gap-3">
             <input
@@ -132,13 +132,13 @@ export default function AnalyzeRoute() {
       </section>
 
       {analyze.isError && (
-        <p className="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {t.analyze.error}
         </p>
       )}
 
       {results && results.length === 0 && (
-        <div className="rounded-lg border border-dashed border-border px-6 py-10 text-center">
+        <div className="rounded-lg border border-dashed border-border bg-card/60 px-6 py-12 text-center">
           <p className="font-medium text-foreground">{t.analyze.noMatchTitle}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t.analyze.noMatchBody}</p>
         </div>
@@ -146,17 +146,17 @@ export default function AnalyzeRoute() {
 
       {results && results.length > 0 && (
         <section className="space-y-4">
-          <h2 className="text-lg font-semibold text-foreground">{t.analyze.resultsTitle}</h2>
+          <h2 className="records-kicker text-primary">{t.analyze.resultsTitle}</h2>
           {results.map((match) => (
             <OffenceCard key={match.id} offence={match}>
               {match.documents.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="records-kicker">
                     {t.common.documents}
                   </p>
                   <ul className="space-y-2">
                     {match.documents.map((doc) => (
-                      <li key={doc.id} className="rounded-md border border-border px-3 py-2 text-sm">
+                      <li key={doc.id} className="rounded-md border border-border bg-background/60 px-3 py-2 text-sm">
                         <p className="font-medium text-foreground">{doc.name}</p>
                         <p className="text-muted-foreground">{doc.purpose} · {doc.filingRoute}</p>
                       </li>

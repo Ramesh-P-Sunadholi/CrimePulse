@@ -6,34 +6,34 @@
 @source "./**/*.{ts,tsx}";
 
 :root {
-  --background: 40 20% 98%;
-  --foreground: 222 35% 12%;
-  --card: 0 0% 100%;
-  --card-foreground: 222 35% 12%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 222 35% 12%;
-  --primary: 218 52% 26%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 214 22% 94%;
-  --secondary-foreground: 218 52% 26%;
-  --muted: 40 14% 94%;
-  --muted-foreground: 220 9% 42%;
-  --accent: 214 30% 94%;
-  --accent-foreground: 218 52% 26%;
-  --destructive: 0 72% 51%;
+  --background: 40 26% 96%;
+  --foreground: 222 38% 14%;
+  --card: 40 32% 99%;
+  --card-foreground: 222 38% 14%;
+  --popover: 40 32% 99%;
+  --popover-foreground: 222 38% 14%;
+  --primary: 218 56% 24%;
+  --primary-foreground: 40 30% 98%;
+  --secondary: 40 18% 92%;
+  --secondary-foreground: 218 56% 24%;
+  --muted: 40 18% 93%;
+  --muted-foreground: 218 12% 40%;
+  --accent: 218 34% 92%;
+  --accent-foreground: 218 56% 24%;
+  --destructive: 0 68% 48%;
   --destructive-foreground: 0 0% 98%;
-  --border: 214 16% 88%;
-  --input: 214 16% 88%;
-  --ring: 218 52% 40%;
+  --border: 36 16% 86%;
+  --input: 36 16% 84%;
+  --ring: 218 56% 38%;
   --radius: 0.5rem;
-  --sidebar-background: 218 40% 97%;
-  --sidebar-foreground: 220 9% 42%;
-  --sidebar-primary: 218 52% 26%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 214 30% 93%;
-  --sidebar-accent-foreground: 218 52% 26%;
-  --sidebar-border: 214 16% 88%;
-  --sidebar-ring: 218 52% 40%;
+  --sidebar-background: 40 24% 96%;
+  --sidebar-foreground: 218 12% 40%;
+  --sidebar-primary: 218 56% 24%;
+  --sidebar-primary-foreground: 40 30% 98%;
+  --sidebar-accent: 218 34% 92%;
+  --sidebar-accent-foreground: 218 56% 24%;
+  --sidebar-border: 36 16% 86%;
+  --sidebar-ring: 218 56% 38%;
   --chat-sidebar-width: 17.5rem;
   --chat-sidebar-content-inset: 0.5rem;
   --chat-sidebar-row-padding: 0.75rem;
@@ -229,34 +229,34 @@
 }
 
 .dark {
-  --background: 222 24% 9%;
-  --foreground: 210 20% 92%;
-  --card: 222 22% 12%;
-  --card-foreground: 210 20% 92%;
-  --popover: 222 22% 12%;
-  --popover-foreground: 210 20% 92%;
-  --primary: 212 70% 72%;
-  --primary-foreground: 222 40% 12%;
-  --secondary: 222 18% 16%;
-  --secondary-foreground: 210 20% 92%;
-  --muted: 222 18% 15%;
-  --muted-foreground: 218 12% 62%;
-  --accent: 222 20% 18%;
-  --accent-foreground: 210 20% 92%;
-  --destructive: 0 84% 60%;
+  --background: 222 28% 8%;
+  --foreground: 214 22% 93%;
+  --card: 222 25% 11%;
+  --card-foreground: 214 22% 93%;
+  --popover: 222 25% 11%;
+  --popover-foreground: 214 22% 93%;
+  --primary: 212 72% 74%;
+  --primary-foreground: 222 40% 10%;
+  --secondary: 222 20% 16%;
+  --secondary-foreground: 214 22% 93%;
+  --muted: 222 20% 14%;
+  --muted-foreground: 218 14% 64%;
+  --accent: 218 30% 17%;
+  --accent-foreground: 214 22% 93%;
+  --destructive: 0 84% 62%;
   --destructive-foreground: 0 0% 98%;
-  --border: 222 14% 22%;
-  --input: 222 14% 22%;
-  --ring: 212 70% 65%;
+  --border: 222 16% 20%;
+  --input: 222 16% 22%;
+  --ring: 212 72% 66%;
   --radius: 0.5rem;
-  --sidebar-background: 222 26% 7%;
-  --sidebar-foreground: 218 12% 62%;
-  --sidebar-primary: 212 70% 72%;
-  --sidebar-primary-foreground: 222 40% 12%;
+  --sidebar-background: 222 28% 7%;
+  --sidebar-foreground: 218 14% 64%;
+  --sidebar-primary: 212 72% 74%;
+  --sidebar-primary-foreground: 222 40% 10%;
   --sidebar-accent: 222 20% 14%;
-  --sidebar-accent-foreground: 210 20% 92%;
-  --sidebar-border: 222 14% 18%;
-  --sidebar-ring: 212 70% 65%;
+  --sidebar-accent-foreground: 214 22% 93%;
+  --sidebar-border: 222 16% 18%;
+  --sidebar-ring: 212 72% 66%;
 }
 
 @layer base {
@@ -264,6 +264,21 @@
     @apply bg-background text-foreground;
     font-family: "Inter Variable", "Inter", sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring));
+  }
+}
+
+@layer components {
+  .records-kicker {
+    @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground;
+  }
+
+  .records-rule {
+    @apply border-t-2 border-primary;
   }
 }
 
