@@ -66,6 +66,7 @@ export default function AnalyzeRoute() {
           {t.analyze.title}
         </h1>
         <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">{t.analyze.intro}</p>
+        <p>this is example</p>
         <form className="space-y-3" onSubmit={handleSubmit}>
           <textarea
             value={description}
