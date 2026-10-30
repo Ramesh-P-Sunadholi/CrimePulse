@@ -38,14 +38,14 @@ visual direction — read and preserve them on every subsequent build; do not
 re-derive a new direction. The first UI pass must fill these fields in as
 part of that build, not leave them as an empty template.
 
-- Product mode: `operate` | `read` | `persuade` | `experience`
-- Audience and cadence:
-- Visual world (name + the feeling it creates):
-- Palette family + neutral undertone:
-- Type treatment:
-- Composition:
-- Shape language:
-- Anti-references (defaults this app must not drift toward):
+- Product mode: `read`
+- Audience and cadence: common citizens, many without legal training, mostly occasional visits when something has happened to them.
+- Visual world (name + the feeling it creates): "Records room": a calm, authoritative legal reference. Quiet, trustworthy, like a well-kept statute book.
+- Palette family + neutral undertone: deep navy ink (hue 218) as the single accent, on a warm paper neutral (hue 40) in light mode; cool slate-navy surfaces in dark mode.
+- Type treatment: Inter variable. Tight semibold headings, small uppercase labels for section kickers and punishment blocks, comfortable body leading.
+- Composition: single reading column with a top nav; offence results as stacked cards with a punishment block and a four-item yes/no checklist.
+- Shape language: 8px radius, hairline borders, soft single-level shadows. No gradients.
+- Anti-references (defaults this app must not drift toward): playful illustrations, neon or gradient hero, dark "hacker" terminal styling, the gray starter placeholder theme, dense enterprise dashboards.
 
 ## Agent-Native is structural, not visual
 
