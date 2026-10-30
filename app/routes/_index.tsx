@@ -1,5 +1,5 @@
-import { IconScale, IconSearch } from "@tabler/icons-react";
-import { useState } from "react";
+import { IconPaperclip, IconScale, IconSearch, IconX } from "@tabler/icons-react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { OffenceCard } from "@/components/offence-card";
 import { Button } from "@/components/ui/button";
@@ -16,11 +16,48 @@ const EXAMPLES = [
   "My neighbour keeps sending threatening messages to kill me.",
 ];
 
+const MAX_PDF_BYTES = 10 * 1024 * 1024;
+
+function readAsBase64(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function AnalyzeRoute() {
   const [description, setDescription] = useState("");
+  const [pdf, setPdf] = useState<File | null>(null);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const analyze = useActionMutation("analyze-incident");
   const results = analyze.data;
-  const tooShort = description.trim().length < 10;
+  const canSubmit = description.trim().length >= 10 || pdf !== null;
+
+  function handlePdfChange(file: File | undefined) {
+    if (!file) return;
+    if (file.type !== "application/pdf") {
+      setPdfError("Please choose a PDF file.");
+      return;
+    }
+    if (file.size > MAX_PDF_BYTES) {
+      setPdfError("The PDF must be 10 MB or smaller.");
+      return;
+    }
+    setPdfError(null);
+    setPdf(file);
+  }
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (!canSubmit) return;
+    analyze.mutate({
+      description: description.trim(),
+      pdfBase64: pdf ? await readAsBase64(pdf) : undefined,
+    });
+  }
 
   return (
     <div className="mx-auto max-w-4xl space-y-8 px-6 py-10">
@@ -35,13 +72,7 @@ export default function AnalyzeRoute() {
         <p className="max-w-2xl text-muted-foreground">
           Describe the incident in your own words. We will identify the Act and Section that may apply, the punishment, and the documents you need to file a case.
         </p>
-        <form
-          className="space-y-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!tooShort) analyze.mutate({ description: description.trim() });
-          }}
-        >
+        <form className="space-y-3" onSubmit={handleSubmit}>
           <textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
@@ -49,6 +80,42 @@ export default function AnalyzeRoute() {
             placeholder="For example: Someone broke into my shop at night and took cash from the counter."
             className="w-full resize-y rounded-lg border border-input bg-card px-4 py-3 text-sm shadow-sm outline-none transition-shadow placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
           />
+          <div className="flex flex-wrap items-center gap-3">
+            <input
+              ref={fileInput}
+              type="file"
+              accept="application/pdf"
+              className="sr-only"
+              onChange={(event) => {
+                handlePdfChange(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
+            {pdf ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card py-1 pl-3 pr-1 text-xs text-foreground">
+                <IconPaperclip className="size-3.5" />
+                {pdf.name}
+                <button
+                  type="button"
+                  aria-label="Remove PDF"
+                  onClick={() => setPdf(null)}
+                  className="rounded-full p-1 text-muted-foreground hover:text-foreground"
+                >
+                  <IconX className="size-3" />
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInput.current?.click()}
+                className="inline-flex items-center gap-1 rounded-full border border-dashed border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+              >
+                <IconPaperclip className="size-3.5" />
+                Attach a PDF
+              </button>
+            )}
+            {pdfError && <span className="text-xs text-destructive">{pdfError}</span>}
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
               {EXAMPLES.map((example) => (
@@ -62,7 +129,7 @@ export default function AnalyzeRoute() {
                 </button>
               ))}
             </div>
-            <Button type="submit" disabled={tooShort || analyze.isPending}>
+            <Button type="submit" disabled={!canSubmit || analyze.isPending}>
               <IconSearch className="size-4" />
               {analyze.isPending ? "Analyzing…" : "Find applicable law"}
             </Button>
