@@ -1,6 +1,7 @@
 import { IconArrowRight, IconUserCircle } from "@tabler/icons-react";
 import { Link } from "react-router";
 
+import { useActionQuery } from "@agent-native/core/client/hooks";
 import { useSession } from "@agent-native/core/client/use-session";
 import { APP_TITLE } from "@/lib/app-config";
 import { LOCALES, useI18n, type LocaleCode } from "@/lib/i18n";
@@ -14,6 +15,9 @@ export default function ProfileRoute() {
   const { locale, setLocale } = useI18n();
   const page = usePageStrings();
   const { session, isLoading } = useSession();
+  const cases = useActionQuery("list-cases");
+  const isAdmin = cases.data?.isAdmin === true;
+  const users = useActionQuery("list-users", undefined, { enabled: isAdmin });
   const { profile: p } = page;
 
   return (
@@ -60,6 +64,62 @@ export default function ProfileRoute() {
           </select>
           <span className="block text-xs text-muted-foreground">{p.languageHint}</span>
         </label>
+      </section>
+
+      {isAdmin && (
+        <section className="space-y-3 rounded-lg border border-border bg-card p-6 shadow-sm">
+          <h2 className="records-kicker text-primary">Users</h2>
+          {users.isError && <p className="text-sm text-destructive">Could not load users.</p>}
+          {users.data && users.data.length === 0 && <p className="text-sm text-muted-foreground">No users yet.</p>}
+          {users.data && users.data.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="text-xs text-muted-foreground">
+                  <tr>
+                    <th className="py-2 pr-4 font-medium">Name</th>
+                    <th className="py-2 pr-4 font-medium">Email</th>
+                    <th className="py-2 pr-4 font-medium">Joined</th>
+                    <th className="py-2 pr-4 font-medium">Last active</th>
+                    <th className="py-2 font-medium">Cases</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.data.map((user) => (
+                    <tr key={user.email} className="border-t border-border">
+                      <td className="py-2 pr-4 text-foreground">{user.name || "—"}</td>
+                      <td className="py-2 pr-4 text-foreground">{user.email}</td>
+                      <td className="py-2 pr-4 text-muted-foreground">{new Date(user.createdAt).toLocaleDateString()}</td>
+                      <td className="py-2 pr-4 text-muted-foreground">
+                        {user.lastSeen ? new Date(user.lastSeen).toLocaleString() : "—"}
+                      </td>
+                      <td className="py-2 text-foreground">{user.caseCount}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      <section className="space-y-3">
+        <h2 className="records-kicker text-primary">Saved cases</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Link
+            to="/cases?view=all"
+            className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary"
+          >
+            Admin: all users' cases
+            <IconArrowRight className="size-4 text-muted-foreground" />
+          </Link>
+          <Link
+            to="/cases?view=mine"
+            className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary"
+          >
+            User: my cases
+            <IconArrowRight className="size-4 text-muted-foreground" />
+          </Link>
+        </div>
       </section>
 
       <section className="space-y-3">

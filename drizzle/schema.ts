@@ -1,4 +1,4 @@
-import { boolean, pgTable, text } from "drizzle-orm/pg-core";
+import { boolean, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 export const offences = pgTable("offences", {
   id: text("id").primaryKey(),
@@ -22,4 +22,12 @@ export const filingDocuments = pgTable("filing_documents", {
   name: text("name").notNull(),
   purpose: text("purpose").notNull(),
   filingRoute: text("filing_route").notNull(),
+});
+
+export const incidentCases = pgTable("incident_cases", {
+  id: text("id").primaryKey(),
+  ownerEmail: text("owner_email").notNull(),
+  description: text("description").notNull(),
+  offenceIds: text("offence_ids").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -1,6 +1,7 @@
+import { signOut } from "@agent-native/core/client/sign-out";
 import { AgentSidebar } from "@agent-native/toolkit/app/chat/AgentSidebar";
 import { HeaderActionsProvider } from "@agent-native/toolkit/app-shell";
-import { IconScale } from "@tabler/icons-react";
+import { IconLogout, IconScale } from "@tabler/icons-react";
 import { NavLink } from "react-router";
 
 import { I18nProvider, LOCALES, useI18n, type LocaleCode } from "@/lib/i18n";
@@ -48,6 +49,7 @@ function LayoutShell({ children }: LayoutProps) {
     { to: "/library", label: t.nav.library },
     { to: "/filing", label: t.nav.filing },
     { to: "/profile", label: page.nav.profile },
+    { to: "/cases", label: "Saved cases" },
   ];
 
   return (
@@ -95,6 +97,14 @@ function LayoutShell({ children }: LayoutProps) {
                   ))}
                 </nav>
                 <LanguageSelect />
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-input bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                >
+                  <IconLogout className="size-4" />
+                  Log out
+                </button>
               </div>
             </div>
           </header>

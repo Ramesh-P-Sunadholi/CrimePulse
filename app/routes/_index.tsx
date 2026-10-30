@@ -29,7 +29,9 @@ export default function AnalyzeRoute() {
   const [pdfError, setPdfError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const analyze = useActionMutation("analyze-incident");
+  const saveCase = useActionMutation("save-case");
   const results = analyze.data;
+  const submittedDescription = analyze.variables?.description ?? "";
   const canSubmit = description.trim().length >= 10 || pdf !== null;
 
   function handlePdfChange(file: File | undefined) {
@@ -49,6 +51,7 @@ export default function AnalyzeRoute() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!canSubmit) return;
+    saveCase.reset();
     analyze.mutate({
       description: description.trim(),
       pdfBase64: pdf ? await readAsBase64(pdf) : undefined,
@@ -167,6 +170,22 @@ export default function AnalyzeRoute() {
               )}
             </OffenceCard>
           ))}
+          <div className="flex items-center gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={saveCase.isPending || saveCase.isSuccess || submittedDescription.length < 10}
+              onClick={() =>
+                saveCase.mutate({
+                  description: submittedDescription,
+                  offenceIds: results.map((match) => match.id),
+                })
+              }
+            >
+              {saveCase.isSuccess ? "Saved" : "Save this case"}
+            </Button>
+            {saveCase.isError && <p className="text-sm text-destructive">Could not save the case. Sign in and try again.</p>}
+          </div>
         </section>
       )}
     </div>
