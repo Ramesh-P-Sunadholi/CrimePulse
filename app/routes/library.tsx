@@ -5,6 +5,7 @@ import { OffenceCard } from "@/components/offence-card";
 import { Input } from "@/components/ui/input";
 import { useActionQuery } from "@agent-native/core/client/hooks";
 import { APP_TITLE } from "@/lib/app-config";
+import { useI18n } from "@/lib/i18n";
 
 export function meta() {
   return [{ title: `Offence library · ${APP_TITLE}` }];
@@ -12,28 +13,28 @@ export function meta() {
 
 export default function LibraryRoute() {
   const [query, setQuery] = useState("");
+  const { t, localizeOffence } = useI18n();
   const { data: offences = [], isLoading } = useActionQuery("list-offences");
 
   const visible = useMemo(() => {
     const term = query.trim().toLowerCase();
     if (!term) return offences;
-    return offences.filter((offence) =>
-      [offence.title, offence.act, offence.section, offence.summary]
+    return offences.filter((offence) => {
+      const local = localizeOffence(offence);
+      return [offence.title, offence.act, offence.section, offence.summary, local.title, local.summary]
         .join(" ")
         .toLowerCase()
-        .includes(term),
-    );
-  }, [offences, query]);
+        .includes(term);
+    });
+  }, [offences, query, localizeOffence]);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-6 py-10">
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-          Offence library
+          {t.library.title}
         </h1>
-        <p className="text-muted-foreground">
-          Browse offences, the Act and Section they fall under, and their punishments.
-        </p>
+        <p className="text-muted-foreground">{t.library.intro}</p>
       </header>
 
       <div className="relative">
@@ -41,15 +42,15 @@ export default function LibraryRoute() {
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search by offence, Act or Section"
+          placeholder={t.library.search}
           className="pl-9"
         />
       </div>
 
-      {isLoading && <p className="text-sm text-muted-foreground">Loading offences…</p>}
+      {isLoading && <p className="text-sm text-muted-foreground">{t.library.loading}</p>}
 
       {!isLoading && visible.length === 0 && (
-        <p className="text-sm text-muted-foreground">No offences match “{query}”.</p>
+        <p className="text-sm text-muted-foreground">{t.library.noMatch(query)}</p>
       )}
 
       <div className="space-y-4">

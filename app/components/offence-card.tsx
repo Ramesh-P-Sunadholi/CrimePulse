@@ -2,6 +2,7 @@ import { IconCheck, IconX } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useI18n } from "@/lib/i18n";
 
 export interface OffenceRecord {
   id: string;
@@ -32,12 +33,14 @@ function Flag({ label, on }: { label: string; on: boolean }) {
 }
 
 export function OffenceCard({
-  offence,
+  offence: source,
   children,
 }: {
   offence: OffenceRecord;
   children?: React.ReactNode;
 }) {
+  const { t, localizeOffence } = useI18n();
+  const offence = localizeOffence(source);
   return (
     <Card className="shadow-sm">
       <CardHeader className="space-y-2 pb-3">
@@ -56,15 +59,15 @@ export function OffenceCard({
       <CardContent className="space-y-4">
         <div className="rounded-md border border-border bg-muted/40 p-3">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Punishment
+            {t.common.punishment}
           </p>
           <p className="mt-1 text-sm text-foreground">{offence.punishment}</p>
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
-          <Flag label="Punishable under law" on={offence.isPunishable} />
-          <Flag label="Court can consider the matter" on={offence.courtCanConsider} />
-          <Flag label="Cognizable (police may arrest without warrant)" on={offence.cognizable} />
-          <Flag label="Bailable" on={offence.bailable} />
+          <Flag label={t.flags.punishable} on={offence.isPunishable} />
+          <Flag label={t.flags.courtCanConsider} on={offence.courtCanConsider} />
+          <Flag label={t.flags.cognizable} on={offence.cognizable} />
+          <Flag label={t.flags.bailable} on={offence.bailable} />
         </div>
         {children}
       </CardContent>
