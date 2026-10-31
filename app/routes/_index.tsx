@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 
 import { OffenceCard } from "@/components/offence-card";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useActionMutation } from "@agent-native/core/client/hooks";
 import { APP_TITLE } from "@/lib/app-config";
 import { useI18n } from "@/lib/i18n";
@@ -31,15 +32,26 @@ export default function AnalyzeRoute() {
   const fileInput = useRef<HTMLInputElement>(null);
   const threadEnd = useRef<HTMLDivElement>(null);
   const analyze = useActionMutation("analyze-incident");
+  const answer = useActionMutation("answer-question");
   const saveCase = useActionMutation("save-case");
 
   type Results = NonNullable<typeof analyze.data>;
+  type Steps = NonNullable<typeof answer.data>;
   type ChatMessage =
     | { id: string; role: "user"; text: string; pdfName: string | undefined }
-    | { id: string; role: "assistant"; question: string; results?: Results; error?: boolean };
+    | {
+        id: string;
+        role: "assistant";
+        question: string;
+        results?: Results | undefined;
+        steps?: Steps | undefined;
+        error: boolean;
+        stepsError: boolean;
+      };
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const canSubmit = (description.trim().length >= 10 || pdf !== null) && !analyze.isPending;
+  const isLoading = analyze.isPending || answer.isPending;
+  const canSubmit = (description.trim().length >= 10 || pdf !== null) && !isLoading;
 
   useEffect(() => {
     threadEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -73,15 +85,24 @@ export default function AnalyzeRoute() {
     setDescription("");
     setPdf(null);
 
-    try {
-      const results = await analyze.mutateAsync({
-        description: question,
-        pdfBase64: attached ? await readAsBase64(attached) : undefined,
-      });
-      setMessages((current) => [...current, { id: assistantId, role: "assistant", question, results }]);
-    } catch {
-      setMessages((current) => [...current, { id: assistantId, role: "assistant", question, error: true }]);
-    }
+    const pdfBase64 = attached ? await readAsBase64(attached) : undefined;
+    const [matchOutcome, stepOutcome] = await Promise.allSettled([
+      analyze.mutateAsync({ description: question, pdfBase64 }),
+      answer.mutateAsync({ question, pdfBase64 }),
+    ]);
+
+    setMessages((current) => [
+      ...current,
+      {
+        id: assistantId,
+        role: "assistant",
+        question,
+        results: matchOutcome.status === "fulfilled" ? matchOutcome.value : undefined,
+        steps: stepOutcome.status === "fulfilled" ? stepOutcome.value : undefined,
+        error: matchOutcome.status === "rejected",
+        stepsError: stepOutcome.status === "rejected",
+      },
+    ]);
   }
 
   function handleSubmit(event: FormEvent) {
@@ -132,6 +153,26 @@ export default function AnalyzeRoute() {
                 <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                   {t.analyze.error}
                 </p>
+              )}
+
+              {message.steps && (
+                <Card className="space-y-4 p-5">
+                  <div className="space-y-1">
+                    <h2 className="records-kicker text-primary">Step-by-step solution</h2>
+                    <p className="text-base font-medium leading-relaxed text-foreground">{message.steps.summary}</p>
+                  </div>
+                  <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-foreground">
+                    {message.steps.steps.map((step, index) => (
+                      <li key={index}>{step}</li>
+                    ))}
+                  </ol>
+                  {message.steps.references.length > 0 && (
+                    <p className="text-xs text-muted-foreground">Based on: {message.steps.references.join("; ")}</p>
+                  )}
+                </Card>
+              )}
+              {message.stepsError && (
+                <p className="text-sm text-muted-foreground">A step-by-step answer is not available right now.</p>
               )}
 
               {message.results && message.results.length === 0 && (
@@ -191,9 +232,7 @@ export default function AnalyzeRoute() {
           ),
         )}
 
-        {analyze.isPending && (
-          <p className="text-sm text-muted-foreground">{t.analyze.analyzing}</p>
-        )}
+        {isLoading && <p className="text-sm text-muted-foreground">{t.analyze.analyzing}</p>}
         <div ref={threadEnd} />
       </section>
 
@@ -262,7 +301,7 @@ export default function AnalyzeRoute() {
           </div>
           <Button type="submit" disabled={!canSubmit}>
             <IconSend className="size-4" />
-            {analyze.isPending ? t.analyze.analyzing : t.analyze.submit}
+            {isLoading ? t.analyze.analyzing : t.analyze.submit}
           </Button>
         </div>
       </form>
