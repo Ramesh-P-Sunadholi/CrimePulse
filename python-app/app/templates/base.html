@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CrimePulse{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{% if user %}
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">§</span>
+        <span class="brand-name">CrimePulse</span>
+      </div>
+      <div class="topbar-actions">
+        <nav class="nav">
+          {% set current = path.split('?')[0] %}
+          {% for href, label in [('/', t.nav.analyze), ('/guided', page.nav.guided), ('/library', t.nav.library), ('/filing', t.nav.filing), ('/profile', page.nav.profile), ('/cases', 'Saved cases')] %}
+          <a href="{{ href }}" class="nav-link{% if (href == '/' and current == '/') or (href != '/' and current.startswith(href)) %} active{% endif %}">{{ label }}</a>
+          {% endfor %}
+        </nav>
+        <form method="get" action="/set-language" class="lang-form">
+          <input type="hidden" name="next" value="{{ path }}">
+          <select name="lang" aria-label="{{ t.language }}" onchange="this.form.submit()">
+            {% for code, label in locales %}
+            <option value="{{ code }}"{% if code == locale %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <noscript><button type="submit" class="btn btn-outline btn-sm">OK</button></noscript>
+        </form>
+        <form method="post" action="/logout">
+          <button type="submit" class="btn btn-outline btn-sm">Log out</button>
+        </form>
+      </div>
+    </div>
+  </header>
+{% endif %}
+  <main class="records-paper">
+    {% block content %}{% endblock %}
+  </main>
+{% if user %}
+  <footer class="footer">{{ t.disclaimer }}</footer>
+{% endif %}
+  <script src="/static/app.js"></script>
+</body>
+</html>
