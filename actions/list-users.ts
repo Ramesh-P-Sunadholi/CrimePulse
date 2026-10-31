@@ -22,7 +22,7 @@ export default defineAction({
     if (!email) throw new Error("Sign in to view users.");
     if (!isAdminEmail(email)) throw new Error("Only admins can view users.");
 
-    const result = await getDb().execute(sql`
+    const query = sql`
       SELECT
         u.name,
         u.email,
@@ -31,8 +31,9 @@ export default defineAction({
         (SELECT COUNT(*) FROM incident_cases c WHERE c.owner_email = u.email) AS case_count
       FROM "user" u
       ORDER BY u.created_at DESC
-    `);
-    const rows = (Array.isArray(result) ? result : result.rows) as UserRow[];
+    `;
+    const result = (await getDb().execute(query)) as unknown as UserRow[] | { rows: UserRow[] };
+    const rows = Array.isArray(result) ? result : result.rows;
 
     return rows.map((row) => ({
       name: row.name,
