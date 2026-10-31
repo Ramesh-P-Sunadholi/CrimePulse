@@ -88,9 +88,9 @@ const EN: UiStrings = {
     eyebrow: "Legal guidance in plain language",
     title: "What happened?",
     intro:
-      "Describe the incident in your own words. We will identify the Act and Section that may apply, the punishment, and the documents you need to file a case.",
+      "Ask a question or describe an incident in your own words, about crimes, offences, police procedure, courts, appeals, or filing a case. We will identify the Act and Section that may apply, the punishment, and the documents you need.",
     placeholder:
-      "For example: Someone broke into my shop at night and took cash from the counter.",
+      "For example: Someone broke into my shop at night and took cash. What is the punishment and how do I file a case?",
     attachPdf: "Attach a PDF",
     removePdf: "Remove PDF",
     pdfNotPdf: "Please choose a PDF file.",

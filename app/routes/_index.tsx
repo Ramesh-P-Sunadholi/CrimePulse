@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from "react";
 
 import { OffenceCard } from "@/components/offence-card";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useActionMutation } from "@agent-native/core/client/hooks";
 import { APP_TITLE } from "@/lib/app-config";
 import { useI18n } from "@/lib/i18n";
@@ -29,10 +30,19 @@ export default function AnalyzeRoute() {
   const [pdfError, setPdfError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const analyze = useActionMutation("analyze-incident");
+  const answer = useActionMutation("answer-question");
   const saveCase = useActionMutation("save-case");
-  const results = analyze.data;
-  const submittedDescription = analyze.variables?.description ?? "";
-  const canSubmit = description.trim().length >= 10 || pdf !== null;
+  const [savedCase, setSavedCase] = useState(false);
+  const [submitted, setSubmitted] = useState<{
+    question: string;
+    results?: NonNullable<typeof analyze.data> | undefined;
+    steps?: NonNullable<typeof answer.data> | undefined;
+    error: boolean;
+    stepsError: boolean;
+  } | null>(null);
+
+  const isLoading = analyze.isPending || answer.isPending;
+  const canSubmit = (description.trim().length >= 10 || pdf !== null) && !isLoading;
 
   function handlePdfChange(file: File | undefined) {
     if (!file) return;
@@ -51,10 +61,20 @@ export default function AnalyzeRoute() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!canSubmit) return;
+    const question = description.trim();
+    setSavedCase(false);
     saveCase.reset();
-    analyze.mutate({
-      description: description.trim(),
-      pdfBase64: pdf ? await readAsBase64(pdf) : undefined,
+    const pdfBase64 = pdf ? await readAsBase64(pdf) : undefined;
+    const [matchOutcome, stepOutcome] = await Promise.allSettled([
+      analyze.mutateAsync({ description: question, pdfBase64 }),
+      answer.mutateAsync({ question, pdfBase64 }),
+    ]);
+    setSubmitted({
+      question,
+      results: matchOutcome.status === "fulfilled" ? matchOutcome.value : undefined,
+      steps: stepOutcome.status === "fulfilled" ? stepOutcome.value : undefined,
+      error: matchOutcome.status === "rejected",
+      stepsError: stepOutcome.status === "rejected",
     });
   }
 
@@ -127,37 +147,55 @@ export default function AnalyzeRoute() {
                 </button>
               ))}
             </div>
-            <Button type="submit" disabled={!canSubmit || analyze.isPending}>
+            <Button type="submit" disabled={!canSubmit}>
               <IconSearch className="size-4" />
-              {analyze.isPending ? t.analyze.analyzing : t.analyze.submit}
+              {isLoading ? t.analyze.analyzing : t.analyze.submit}
             </Button>
           </div>
         </form>
       </section>
 
-      {analyze.isError && (
+      {submitted?.error && (
         <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {t.analyze.error}
         </p>
       )}
 
-      {results && results.length === 0 && (
+      {submitted?.steps && (
+        <Card className="space-y-4 p-5">
+          <div className="space-y-1">
+            <h2 className="records-kicker text-primary">Step-by-step solution</h2>
+            <p className="text-base font-medium leading-relaxed text-foreground">{submitted.steps.summary}</p>
+          </div>
+          <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-foreground">
+            {submitted.steps.steps.map((step, index) => (
+              <li key={index}>{step}</li>
+            ))}
+          </ol>
+          {submitted.steps.references.length > 0 && (
+            <p className="text-xs text-muted-foreground">Based on: {submitted.steps.references.join("; ")}</p>
+          )}
+        </Card>
+      )}
+      {submitted?.stepsError && (
+        <p className="text-sm text-muted-foreground">A step-by-step answer is not available right now.</p>
+      )}
+
+      {submitted?.results && submitted.results.length === 0 && (
         <div className="rounded-lg border border-dashed border-border bg-card/60 px-6 py-12 text-center">
           <p className="font-medium text-foreground">{t.analyze.noMatchTitle}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t.analyze.noMatchBody}</p>
         </div>
       )}
 
-      {results && results.length > 0 && (
+      {submitted?.results && submitted.results.length > 0 && (
         <section className="space-y-4">
           <h2 className="records-kicker text-primary">{t.analyze.resultsTitle}</h2>
-          {results.map((match) => (
+          {submitted.results.map((match) => (
             <OffenceCard key={match.id} offence={match}>
               {match.documents.length > 0 && (
                 <div className="space-y-2">
-                  <p className="records-kicker">
-                    {t.common.documents}
-                  </p>
+                  <p className="records-kicker">{t.common.documents}</p>
                   <ul className="space-y-2">
                     {match.documents.map((doc) => (
                       <li key={doc.id} className="rounded-md border border-border bg-background/60 px-3 py-2 text-sm">
@@ -174,15 +212,18 @@ export default function AnalyzeRoute() {
             <Button
               type="button"
               variant="outline"
-              disabled={saveCase.isPending || saveCase.isSuccess || submittedDescription.length < 10}
+              disabled={saveCase.isPending || savedCase}
               onClick={() =>
-                saveCase.mutate({
-                  description: submittedDescription,
-                  offenceIds: results.map((match) => match.id),
-                })
+                saveCase.mutate(
+                  {
+                    description: submitted.question,
+                    offenceIds: submitted.results!.map((match) => match.id),
+                  },
+                  { onSuccess: () => setSavedCase(true) },
+                )
               }
             >
-              {saveCase.isSuccess ? "Saved" : "Save this case"}
+              {savedCase ? "Saved" : "Save this case"}
             </Button>
             {saveCase.isError && <p className="text-sm text-destructive">Could not save the case. Sign in and try again.</p>}
           </div>
