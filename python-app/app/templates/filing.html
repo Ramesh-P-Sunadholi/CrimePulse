@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ t.filing.title }} · CrimePulse{% endblock %}
+{% block content %}
+<div class="page wide">
+  <header class="page-head">
+    <h1>{{ t.filing.title }}</h1>
+    <p class="muted">{{ t.filing.intro }}</p>
+  </header>
+
+  <div class="split">
+    <nav class="side">
+      {% for offence in offences %}
+      <a href="/filing?offence={{ offence.id }}" class="side-link{% if selected and selected.id == offence.id %} active{% endif %}">{{ offence.title }}</a>
+      {% endfor %}
+    </nav>
+
+    {% if selected %}
+    <section class="card">
+      <p class="small caps muted">{{ selected.act }} · {{ selected.section }}</p>
+      <h2 class="h2">{{ selected.title }}</h2>
+      {% for doc in documents %}
+      <div class="doc">
+        <p class="strong">{{ doc.name }}</p>
+        <p class="muted">{{ doc.purpose }}</p>
+        <p class="small muted">{{ t.common.filingRoute }}: {{ doc.filing_route }}</p>
+      </div>
+      {% else %}
+      <p class="muted">{{ t.filing.noDocuments }}</p>
+      {% endfor %}
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

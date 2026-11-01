@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Sign in' if mode == 'signin' else 'Sign up' }} · CrimePulse{% endblock %}
+{% block content %}
+<div class="auth">
+  <section class="auth-brand">
+    <p class="kicker accent">{{ marketing.tagline }}</p>
+    <h1>{{ marketing.app_name }}</h1>
+    <p class="lead">{{ marketing.description }}</p>
+    <ul class="features">
+      {% for feature in marketing.features %}
+      <li>{{ feature }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card auth-card">
+    <h2 class="h2">{{ 'Sign in' if mode == 'signin' else 'Create your account' }}</h2>
+    {% if error %}
+    <p class="alert">{{ error }}</p>
+    {% endif %}
+    <form method="post" action="{{ '/sign-in' if mode == 'signin' else '/sign-up' }}" class="stack">
+      {% if mode == 'signup' %}
+      <label class="field"><span>Name</span>
+        <input type="text" name="name" value="{{ name or '' }}" autocomplete="name">
+      </label>
+      {% endif %}
+      <label class="field"><span>Email</span>
+        <input type="email" name="email" value="{{ email or '' }}" required autocomplete="email">
+      </label>
+      <label class="field"><span>Password</span>
+        <input type="password" name="password" required
+               {% if mode == 'signup' %}minlength="8" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %}>
+      </label>
+      <button type="submit" class="btn primary block">{{ 'Sign in' if mode == 'signin' else 'Create account' }}</button>
+    </form>
+    <p class="muted small">
+      {% if mode == 'signin' %}No account yet? <a href="/sign-up">Sign up</a>{% else %}Already registered? <a href="/sign-in">Sign in</a>{% endif %}
+    </p>
+  </section>
+</div>
+{% endblock %}
