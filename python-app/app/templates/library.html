@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "macros.html" import offence_card %}
+{% block title %}{{ t.library.title }} · CrimePulse{% endblock %}
+{% block content %}
+<div class="page">
+  <header class="page-head">
+    <h1>{{ t.library.title }}</h1>
+    <p class="muted">{{ t.library.intro }}</p>
+  </header>
+
+  <form method="get" action="/library" class="search">
+    <input type="search" name="q" value="{{ query }}" placeholder="{{ t.library.search }}" onchange="this.form.submit()">
+    <noscript><button type="submit" class="btn outline">OK</button></noscript>
+  </form>
+
+  {% if offences %}
+  <div class="stack">
+    {% for offence in offences %}
+      {{ offence_card(offence, t) }}
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">{{ no_match }}</p>
+  {% endif %}
+</div>
+{% endblock %}

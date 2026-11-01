@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page narrow">
+  <section class="intro">
+    <p class="kicker accent">Saved cases</p>
+    <h1>{{ heading }}</h1>
+  </section>
+
+  {% for c in cases %}
+  <article class="card case">
+    <div class="case-meta small muted">
+      <span>{{ c.created_at|fdatetime }}</span>
+      {% if show_owner %}<span class="strong">{{ c.owner_email }}</span>{% endif %}
+    </div>
+    <p>{{ c.description }}</p>
+    <ul class="muted">
+      {% for title in c.titles %}
+      <li>{{ title }}</li>
+      {% endfor %}
+    </ul>
+  </article>
+  {% else %}
+  <div class="empty">
+    <p class="strong">No saved cases yet.</p>
+    <p class="muted">Analyse an incident and save it to see it here.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

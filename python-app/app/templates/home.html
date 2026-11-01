@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "macros.html" import offence_card %}
+{% block content %}
+<div class="page">
+  <section class="intro">
+    <p class="kicker accent">{{ t.analyze.eyebrow }}</p>
+    <h1>{{ t.analyze.title }}</h1>
+    <p class="lead">{{ t.analyze.intro }}</p>
+    <p>this is example</p>
+
+    <form id="analyze-form" class="stack" method="post" action="/" enctype="multipart/form-data"
+          data-not-pdf="{{ t.analyze.pdfNotPdf }}" data-too-large="{{ t.analyze.pdfTooLarge }}">
+      <textarea id="description" name="description" rows="5" maxlength="2000"
+                placeholder="{{ t.analyze.placeholder }}">{{ question }}</textarea>
+
+      <div class="row wrap">
+        <input type="file" id="pdf-input" name="pdf" accept="application/pdf" hidden>
+        <button type="button" class="chip chip-dashed" id="attach-btn">{{ t.analyze.attachPdf }}</button>
+        <span class="chip" id="pdf-chip" hidden>
+          <span id="pdf-name"></span>
+          <button type="button" class="chip-x" id="pdf-remove" aria-label="{{ t.analyze.removePdf }}">✕</button>
+        </span>
+        <span class="error-text" id="pdf-error">{{ pdf_error or '' }}</span>
+      </div>
+
+      <div class="row between wrap">
+        <div class="row wrap">
+          {% for example in t.analyze.examples %}
+          <button type="button" class="chip" data-example="{{ example }}">{{ example[:42] ~ '…' if example|length > 42 else example }}</button>
+          {% endfor %}
+        </div>
+        <button type="submit" class="btn primary" data-analyzing="{{ t.analyze.analyzing }}">{{ t.analyze.submit }}</button>
+      </div>
+    </form>
+  </section>
+
+  {% if error %}
+  <p class="alert">{{ t.analyze.error }}</p>
+  {% endif %}
+
+  {% if steps %}
+  <section class="card steps">
+    <div>
+      <h2 class="kicker accent">Step-by-step solution</h2>
+      <p class="summary">{{ steps.summary }}</p>
+    </div>
+    <ol>
+      {% for step in steps.steps %}
+      <li>{{ step }}</li>
+      {% endfor %}
+    </ol>
+    {% if steps.references %}
+    <p class="muted small">Based on: {{ steps.references|join('; ') }}</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if steps_error %}
+  <p class="muted">A step-by-step answer is not available right now.</p>
+  {% endif %}
+
+  {% if results is not none and results|length == 0 %}
+  <div class="empty">
+    <p class="strong">{{ t.analyze.noMatchTitle }}</p>
+    <p class="muted">{{ t.analyze.noMatchBody }}</p>
+  </div>
+  {% endif %}
+
+  {% if results %}
+  <section class="stack">
+    <h2 class="kicker accent">{{ t.analyze.resultsTitle }}</h2>
+    {% for match in results %}
+      {{ offence_card(match, t, true) }}
+    {% endfor %}
+    <form method="post" action="/save-case" class="row wrap">
+      <input type="hidden" name="description" value="{{ question }}">
+      <input type="hidden" name="offence_ids" value="{{ results|map(attribute='id')|join(',') }}">
+      <button type="submit" class="btn outline"{% if saved %} disabled{% endif %}>{{ 'Saved' if saved else 'Save this case' }}</button>
+      {% if save_error %}
+      <p class="error-text">Could not save the case. Sign in and try again.</p>
+      {% endif %}
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
