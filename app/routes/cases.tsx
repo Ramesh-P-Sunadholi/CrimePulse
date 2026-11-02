@@ -16,6 +16,8 @@ export default function CasesRoute() {
   const offences = useActionQuery("list-offences");
   const titles = new Map((offences.data ?? []).map((offence) => [offence.id, offence.title]));
   const mineOnly = searchParams.get("view") === "mine";
+  const canViewAll = cases.data?.role === "admin" || cases.data?.role === "lawyer";
+  const showAll = canViewAll && !mineOnly;
   const visibleCases = (cases.data?.cases ?? []).filter(
     (item) => !mineOnly || item.ownerEmail === session?.email,
   );
@@ -28,7 +30,7 @@ export default function CasesRoute() {
           Saved cases
         </div>
         <h1 className="text-4xl font-semibold leading-tight tracking-tight text-foreground">
-          {cases.data?.isAdmin && !mineOnly ? "All users' cases" : "Your cases"}
+          {showAll ? "All users' cases" : "Your cases"}
         </h1>
       </section>
 
@@ -45,7 +47,7 @@ export default function CasesRoute() {
         <article key={item.id} className="space-y-3 rounded-lg border border-border bg-card p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>{new Date(item.createdAt).toLocaleString()}</span>
-            {cases.data?.isAdmin && !mineOnly && <span className="font-medium text-foreground">{item.ownerEmail}</span>}
+            {showAll && <span className="font-medium text-foreground">{item.ownerEmail}</span>}
           </div>
           <p className="text-sm leading-relaxed text-foreground">{item.description}</p>
           <ul className="list-disc pl-5 text-sm text-muted-foreground">

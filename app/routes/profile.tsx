@@ -16,7 +16,7 @@ export default function ProfileRoute() {
   const page = usePageStrings();
   const { session, isLoading } = useSession();
   const cases = useActionQuery("list-cases");
-  const isAdmin = cases.data?.isAdmin === true;
+  const isAdmin = cases.data?.role === "admin";
   const users = useActionQuery("list-users", undefined, { enabled: isAdmin });
   const { profile: p } = page;
 
