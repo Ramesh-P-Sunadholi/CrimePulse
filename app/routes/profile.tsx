@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { IconArrowRight, IconUserCircle } from "@tabler/icons-react";
 import { Link } from "react-router";
 
-import { useActionQuery } from "@agent-native/core/client/hooks";
+import { useActionMutation, useActionQuery } from "@agent-native/core/client/hooks";
 import { useSession } from "@agent-native/core/client/use-session";
 import { APP_TITLE } from "@/lib/app-config";
 import { LOCALES, useI18n, type LocaleCode } from "@/lib/i18n";
@@ -18,6 +19,10 @@ export default function ProfileRoute() {
   const cases = useActionQuery("list-cases");
   const isAdmin = cases.data?.role === "admin";
   const users = useActionQuery("list-users", undefined, { enabled: isAdmin });
+  const lawyers = useActionQuery("list-lawyers", undefined, { enabled: isAdmin });
+  const addLawyer = useActionMutation("add-lawyer");
+  const removeLawyer = useActionMutation("remove-lawyer");
+  const [lawyerEmail, setLawyerEmail] = useState("");
   const { profile: p } = page;
 
   return (
@@ -121,6 +126,58 @@ export default function ProfileRoute() {
           </Link>
         </div>
       </section>
+
+      {isAdmin && (
+        <section className="space-y-4 rounded-lg border border-border bg-card p-6 shadow-sm">
+          <h2 className="records-kicker text-primary">Lawyers</h2>
+          <p className="text-sm text-muted-foreground">
+            A lawyer signs in with email and password on the sign-in page. They must create an account with the same email first.
+          </p>
+          <form
+            className="flex flex-col gap-2 sm:flex-row"
+            onSubmit={(event) => {
+              event.preventDefault();
+              addLawyer.mutate({ email: lawyerEmail }, { onSuccess: () => setLawyerEmail("") });
+            }}
+          >
+            <input
+              type="email"
+              required
+              value={lawyerEmail}
+              onChange={(event) => setLawyerEmail(event.target.value)}
+              placeholder="lawyer@example.com"
+              className="flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground"
+            />
+            <button
+              type="submit"
+              disabled={addLawyer.isPending}
+              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+            >
+              {addLawyer.isPending ? "Adding..." : "Add lawyer"}
+            </button>
+          </form>
+          {addLawyer.isError && <p className="text-sm text-destructive">Could not add lawyer. Check the email and try again.</p>}
+          {lawyers.isError && <p className="text-sm text-destructive">Could not load lawyers.</p>}
+          {lawyers.data && lawyers.data.length === 0 && <p className="text-sm text-muted-foreground">No lawyers added yet.</p>}
+          {lawyers.data && lawyers.data.length > 0 && (
+            <ul className="divide-y divide-border">
+              {lawyers.data.map((lawyer) => (
+                <li key={lawyer.email} className="flex items-center justify-between py-2 text-sm">
+                  <span className="text-foreground">{lawyer.email}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeLawyer.mutate({ email: lawyer.email })}
+                    disabled={removeLawyer.isPending}
+                    className="text-sm text-destructive hover:underline disabled:opacity-60"
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <section className="space-y-3">
         <h2 className="records-kicker text-primary">{p.quickLinksTitle}</h2>

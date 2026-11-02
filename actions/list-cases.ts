@@ -12,7 +12,7 @@ export default defineAction({
   run: async () => {
     const email = getRequestUserEmail();
     if (!email) throw new Error("Sign in to view saved cases.");
-    const role = getUserRole(email);
+    const role = await getUserRole(email);
     const canViewAll = role !== "user";
     const db = getDb();
     const cases = await db

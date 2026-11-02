@@ -31,3 +31,9 @@ export const incidentCases = pgTable("incident_cases", {
   offenceIds: text("offence_ids").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const lawyers = pgTable("lawyers", {
+  email: text("email").primaryKey(),
+  addedByEmail: text("added_by_email").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

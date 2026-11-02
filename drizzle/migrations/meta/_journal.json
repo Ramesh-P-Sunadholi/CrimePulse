@@ -22,6 +22,13 @@
       "when": 1793420920621,
       "tag": "0002_appeal_against_acquittal",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793620437352,
+      "tag": "0003_cuddly_microchip",
+      "breakpoints": true
     }
   ]
 }
