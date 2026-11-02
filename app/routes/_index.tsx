@@ -1,15 +1,5 @@
-import {
-  IconBooks,
-  IconFileDescription,
-  IconFolders,
-  IconListCheck,
-  IconPaperclip,
-  IconScale,
-  IconSearch,
-  IconX,
-} from "@tabler/icons-react";
+import { IconPaperclip, IconScale, IconSearch, IconX } from "@tabler/icons-react";
 import { useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router";
 
 import { OffenceCard } from "@/components/offence-card";
 import { Button } from "@/components/ui/button";
@@ -17,7 +7,6 @@ import { Card } from "@/components/ui/card";
 import { useActionMutation } from "@agent-native/core/client/hooks";
 import { APP_TITLE } from "@/lib/app-config";
 import { useI18n } from "@/lib/i18n";
-import { usePageStrings } from "@/lib/page-i18n";
 
 export function meta() {
   return [{ title: APP_TITLE }, { name: "description", content: "Describe an incident and find the applicable law" }];
@@ -36,13 +25,6 @@ function readAsBase64(file: File) {
 
 export default function AnalyzeRoute() {
   const { t } = useI18n();
-  const page = usePageStrings();
-  const quickLinks = [
-    { to: "/guided", label: page.nav.guided, icon: IconListCheck },
-    { to: "/library", label: t.nav.library, icon: IconBooks },
-    { to: "/filing", label: t.nav.filing, icon: IconFileDescription },
-    { to: "/cases", label: "Saved cases", icon: IconFolders },
-  ];
   const [description, setDescription] = useState("");
   const [pdf, setPdf] = useState<File | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
@@ -98,25 +80,7 @@ export default function AnalyzeRoute() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-6 py-6">
-      <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
-        <aside className="h-fit overflow-hidden rounded-lg border border-[#1d3f63] bg-card shadow-sm">
-          <h2 className="bg-[#1d3f63] px-4 py-3 text-sm font-semibold text-white">Quick services</h2>
-          <ul className="divide-y divide-border">
-            {quickLinks.map(({ to, label, icon: Icon }) => (
-              <li key={to}>
-                <Link
-                  to={to}
-                  className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-[#1d3f63] transition-colors hover:bg-muted"
-                >
-                  <Icon className="size-4" />
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </aside>
-
-        <section className="min-w-0 space-y-4 rounded-lg border border-border border-t-4 border-t-[#1d3f63] bg-card p-6 shadow-sm">
+      <section className="min-w-0 space-y-4 rounded-lg border border-border border-t-4 border-t-[#1d3f63] bg-card p-6 shadow-sm">
         <div className="records-kicker flex items-center gap-2 text-primary">
           <IconScale className="size-4" />
           {t.analyze.eyebrow}
@@ -188,8 +152,7 @@ export default function AnalyzeRoute() {
             </Button>
           </div>
         </form>
-        </section>
-      </div>
+      </section>
 
       {submitted?.error && (
         <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
