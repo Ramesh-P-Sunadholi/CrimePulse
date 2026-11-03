@@ -2,7 +2,7 @@ import { defineAction } from "@agent-native/core/action";
 import { getRequestUserEmail } from "@agent-native/core/server";
 import { sql } from "drizzle-orm";
 
-import { isAdminEmail } from "../server/admin.js";
+import { getUserRole } from "../server/admin.js";
 import { getDb } from "../server/db.js";
 
 type UserRow = {
@@ -15,12 +15,12 @@ type UserRow = {
 
 export default defineAction({
   description:
-    "List registered users with their sign-up date, last session activity, and saved case count. Admins only.",
+    "List registered users with their sign-up date, last session activity, and saved case count. Admins and lawyers only.",
   http: { method: "GET" },
   run: async () => {
     const email = getRequestUserEmail();
     if (!email) throw new Error("Sign in to view users.");
-    if (!isAdminEmail(email)) throw new Error("Only admins can view users.");
+    if ((await getUserRole(email)) === "user") throw new Error("Only admins and lawyers can view users.");
 
     const query = sql`
       SELECT

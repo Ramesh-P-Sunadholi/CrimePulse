@@ -14,9 +14,11 @@ export default function CasesRoute() {
   const { session } = useSession();
   const cases = useActionQuery("list-cases");
   const offences = useActionQuery("list-offences");
+  const canViewAll = cases.data?.role === "admin" || cases.data?.role === "lawyer";
+  const users = useActionQuery("list-users", undefined, { enabled: canViewAll });
+  const owners = new Map((users.data ?? []).map((user) => [user.email, user]));
   const titles = new Map((offences.data ?? []).map((offence) => [offence.id, offence.title]));
   const mineOnly = searchParams.get("view") === "mine";
-  const canViewAll = cases.data?.role === "admin" || cases.data?.role === "lawyer";
   const showAll = canViewAll && !mineOnly;
   const visibleCases = (cases.data?.cases ?? []).filter(
     (item) => !mineOnly || item.ownerEmail === session?.email,
@@ -49,6 +51,31 @@ export default function CasesRoute() {
             <span>{new Date(item.createdAt).toLocaleString()}</span>
             {showAll && <span className="font-medium text-foreground">{item.ownerEmail}</span>}
           </div>
+          {showAll && (
+            <div className="grid gap-1 rounded-md border border-border bg-background px-3 py-2 text-xs text-muted-foreground sm:grid-cols-2">
+              <span>
+                Name: <span className="text-foreground">{owners.get(item.ownerEmail)?.name || "—"}</span>
+              </span>
+              <span>
+                Email: <span className="text-foreground">{item.ownerEmail}</span>
+              </span>
+              <span>
+                Joined:{" "}
+                <span className="text-foreground">
+                  {owners.get(item.ownerEmail) ? new Date(owners.get(item.ownerEmail)!.createdAt).toLocaleDateString() : "—"}
+                </span>
+              </span>
+              <span>
+                Last active:{" "}
+                <span className="text-foreground">
+                  {owners.get(item.ownerEmail)?.lastSeen ? new Date(owners.get(item.ownerEmail)!.lastSeen!).toLocaleString() : "—"}
+                </span>
+              </span>
+              <span>
+                Total cases: <span className="text-foreground">{owners.get(item.ownerEmail)?.caseCount ?? "—"}</span>
+              </span>
+            </div>
+          )}
           <p className="text-sm leading-relaxed text-foreground">{item.description}</p>
           <ul className="list-disc pl-5 text-sm text-muted-foreground">
             {item.offenceIds
