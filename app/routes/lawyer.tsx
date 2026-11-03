@@ -1,105 +1,12 @@
-import { IconCamera, IconScale, IconTrash, IconUserCircle } from "@tabler/icons-react";
-import { useRef } from "react";
+import { IconScale } from "@tabler/icons-react";
 import { Link } from "react-router";
 
-import { useActionMutation, useActionQuery } from "@agent-native/core/client/hooks";
+import { ProfilePhotoCard } from "@/components/profile-photo-card";
+import { useActionQuery } from "@agent-native/core/client/hooks";
 import { APP_TITLE } from "@/lib/app-config";
-
-const PHOTO_SIZE = 256;
 
 export function meta() {
   return [{ title: APP_TITLE }, { name: "description", content: "Lawyer dashboard for saved cases" }];
-}
-
-function resizeToDataUrl(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const image = new Image();
-    image.onload = () => {
-      const scale = Math.max(PHOTO_SIZE / image.width, PHOTO_SIZE / image.height);
-      const canvas = document.createElement("canvas");
-      canvas.width = PHOTO_SIZE;
-      canvas.height = PHOTO_SIZE;
-      const context = canvas.getContext("2d");
-      if (!context) {
-        URL.revokeObjectURL(url);
-        reject(new Error("Canvas unavailable"));
-        return;
-      }
-      const width = image.width * scale;
-      const height = image.height * scale;
-      context.drawImage(image, (PHOTO_SIZE - width) / 2, (PHOTO_SIZE - height) / 2, width, height);
-      URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL("image/jpeg", 0.85));
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("Could not read image"));
-    };
-    image.src = url;
-  });
-}
-
-function ProfilePhotoCard() {
-  const photo = useActionQuery("get-profile-photo");
-  const savePhoto = useActionMutation("set-profile-photo");
-  const fileInput = useRef<HTMLInputElement>(null);
-  const imageData = photo.data?.imageData ?? null;
-
-  async function handleFile(file: File | undefined) {
-    if (!file || !file.type.startsWith("image/")) return;
-    const dataUrl = await resizeToDataUrl(file);
-    savePhoto.mutate({ imageData: dataUrl }, { onSuccess: () => photo.refetch() });
-  }
-
-  return (
-    <section className="flex flex-col gap-5 rounded-lg border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center">
-      <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent text-accent-foreground">
-        {imageData ? (
-          <img src={imageData} alt="Profile photo" className="size-full object-cover" />
-        ) : (
-          <IconUserCircle className="size-12" />
-        )}
-      </div>
-      <div className="flex-1 space-y-2">
-        <p className="font-medium text-foreground">Profile photo</p>
-        <p className="text-sm text-muted-foreground">JPG, PNG or WebP. It is cropped to a square.</p>
-        <div className="flex flex-wrap gap-2 pt-1">
-          <input
-            ref={fileInput}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="sr-only"
-            onChange={(event) => {
-              void handleFile(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-          <button
-            type="button"
-            onClick={() => fileInput.current?.click()}
-            disabled={savePhoto.isPending}
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground disabled:opacity-60"
-          >
-            <IconCamera className="size-4" />
-            {savePhoto.isPending ? "Saving..." : imageData ? "Change photo" : "Upload photo"}
-          </button>
-          {imageData && (
-            <button
-              type="button"
-              onClick={() => savePhoto.mutate({ imageData: null }, { onSuccess: () => photo.refetch() })}
-              disabled={savePhoto.isPending}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm font-medium text-destructive disabled:opacity-60"
-            >
-              <IconTrash className="size-4" />
-              Remove
-            </button>
-          )}
-        </div>
-        {savePhoto.isError && <p className="text-sm text-destructive">Could not save the photo. Try a smaller image.</p>}
-      </div>
-    </section>
-  );
 }
 
 export default function LawyerRoute() {

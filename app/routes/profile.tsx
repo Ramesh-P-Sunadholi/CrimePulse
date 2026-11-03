@@ -12,6 +12,7 @@ import { Link } from "react-router";
 
 import { useActionMutation, useActionQuery } from "@agent-native/core/client/hooks";
 import { useSession } from "@agent-native/core/client/use-session";
+import { ProfilePhotoCard } from "@/components/profile-photo-card";
 import { APP_TITLE } from "@/lib/app-config";
 import { LOCALES, useI18n, type LocaleCode } from "@/lib/i18n";
 import { usePageStrings } from "@/lib/page-i18n";
@@ -100,6 +101,8 @@ export default function ProfileRoute() {
           ))}
         </div>
       </section>
+
+      <ProfilePhotoCard />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <section className={cn(panel, "space-y-4 lg:col-span-2")}>
