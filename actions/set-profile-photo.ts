@@ -17,21 +17,26 @@ export default defineAction({
       .nullable(),
   }),
   run: async ({ imageData }) => {
-    const email = getRequestUserEmail();
-    if (!email) throw new Error("Sign in to change your profile photo.");
-    const normalized = email.toLowerCase();
-    const db = getDb();
-    if (imageData === null) {
-      await db.delete(schema.profilePhotos).where(eq(schema.profilePhotos.email, normalized));
-      return { imageData: null };
+    try {
+      const email = getRequestUserEmail();
+      if (!email) throw new Error("Sign in to change your profile photo.");
+      const normalized = email.toLowerCase();
+      const db = getDb();
+      if (imageData === null) {
+        await db.delete(schema.profilePhotos).where(eq(schema.profilePhotos.email, normalized));
+        return { imageData: null };
+      }
+      await db
+        .insert(schema.profilePhotos)
+        .values({ email: normalized, imageData, updatedAt: new Date() })
+        .onConflictDoUpdate({
+          target: schema.profilePhotos.email,
+          set: { imageData, updatedAt: new Date() },
+        });
+      return { imageData };
+    } catch (error) {
+      console.error("DEBUG set-profile-photo", error);
+      throw error;
     }
-    await db
-      .insert(schema.profilePhotos)
-      .values({ email: normalized, imageData, updatedAt: new Date() })
-      .onConflictDoUpdate({
-        target: schema.profilePhotos.email,
-        set: { imageData, updatedAt: new Date() },
-      });
-    return { imageData };
   },
 });
