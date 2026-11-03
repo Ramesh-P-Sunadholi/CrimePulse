@@ -7,6 +7,7 @@ import { getDb, schema } from "../server/db.js";
 
 export default defineAction({
   description: "Get the signed-in user's profile photo as a data URL, or null if none is set.",
+  http: { method: "GET" },
   schema: z.object({}),
   run: async () => {
     const email = getRequestUserEmail();
