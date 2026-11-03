@@ -36,6 +36,13 @@
       "when": 1793684550824,
       "tag": "0004_normal_rattler",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793700000000,
+      "tag": "0005_common_case_types",
+      "breakpoints": true
     }
   ]
 }
