@@ -29,6 +29,13 @@
       "when": 1793620437352,
       "tag": "0003_cuddly_microchip",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793684550824,
+      "tag": "0004_normal_rattler",
+      "breakpoints": true
     }
   ]
 }

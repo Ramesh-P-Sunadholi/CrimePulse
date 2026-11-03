@@ -2,7 +2,7 @@ import { IconFileText } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useActionQuery } from "@agent-native/core/client/hooks";
+import { useActionMutation, useActionQuery } from "@agent-native/core/client/hooks";
 import { APP_TITLE } from "@/lib/app-config";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -11,11 +11,23 @@ export function meta() {
   return [{ title: `Case filing · ${APP_TITLE}` }];
 }
 
+const EMPTY_FORM = {
+  complainantName: "",
+  phone: "",
+  address: "",
+  incidentDate: "",
+  policeStation: "",
+  description: "",
+};
+
 export default function FilingRoute() {
   const { t, localizeOffence } = useI18n();
   const { data: offences = [] } = useActionQuery("list-offences");
   const { data: documents = [], isLoading } = useActionQuery("list-filing-documents");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const submissions = useActionQuery("list-case-filings");
+  const submitFiling = useActionMutation("submit-case-filing");
 
   const selectedSource = offences.find((offence) => offence.id === selectedId) ?? offences[0];
   const selected = selectedSource ? localizeOffence(selectedSource) : undefined;
@@ -23,6 +35,22 @@ export default function FilingRoute() {
     () => documents.filter((doc) => doc.offenceId === selectedSource?.id),
     [documents, selectedSource?.id],
   );
+
+  function updateField(field: keyof typeof EMPTY_FORM, value: string) {
+    setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selectedSource) return;
+    submitFiling.mutate(
+      { offenceId: selectedSource.id, ...form },
+      { onSuccess: () => setForm(EMPTY_FORM) },
+    );
+  }
+
+  const inputClass =
+    "w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground";
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-6 py-10">
@@ -84,6 +112,75 @@ export default function FilingRoute() {
           </Card>
         )}
       </div>
+
+      <section className="space-y-4 rounded-lg border border-border bg-card p-6 shadow-sm">
+        <div className="space-y-1">
+          <h2 className="text-xl font-semibold tracking-tight text-foreground">Submit your case filing</h2>
+          <p className="text-sm text-muted-foreground">
+            {selected ? `Filing for: ${selected.title}` : "Select an offence above first."}
+          </p>
+        </div>
+        <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
+          <label className="space-y-1 text-sm font-medium text-foreground">
+            Complainant name
+            <input required className={inputClass} value={form.complainantName} onChange={(e) => updateField("complainantName", e.target.value)} />
+          </label>
+          <label className="space-y-1 text-sm font-medium text-foreground">
+            Phone number
+            <input required className={inputClass} value={form.phone} onChange={(e) => updateField("phone", e.target.value)} />
+          </label>
+          <label className="space-y-1 text-sm font-medium text-foreground sm:col-span-2">
+            Address
+            <input required className={inputClass} value={form.address} onChange={(e) => updateField("address", e.target.value)} />
+          </label>
+          <label className="space-y-1 text-sm font-medium text-foreground">
+            Date of incident
+            <input required className={inputClass} value={form.incidentDate} onChange={(e) => updateField("incidentDate", e.target.value)} />
+          </label>
+          <label className="space-y-1 text-sm font-medium text-foreground">
+            Police station
+            <input required className={inputClass} value={form.policeStation} onChange={(e) => updateField("policeStation", e.target.value)} />
+          </label>
+          <label className="space-y-1 text-sm font-medium text-foreground sm:col-span-2">
+            What happened
+            <textarea required rows={4} className={inputClass} value={form.description} onChange={(e) => updateField("description", e.target.value)} />
+          </label>
+          <div className="sm:col-span-2 flex items-center gap-3">
+            <button
+              type="submit"
+              disabled={!selected || submitFiling.isPending}
+              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+            >
+              {submitFiling.isPending ? "Submitting..." : "Submit filing"}
+            </button>
+            {submitFiling.isSuccess && <p className="text-sm text-primary">Your filing has been submitted.</p>}
+            {submitFiling.isError && <p className="text-sm text-destructive">Could not submit. Sign in and check the fields.</p>}
+          </div>
+        </form>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold tracking-tight text-foreground">Submitted filings</h2>
+        {submissions.isError && <p className="text-sm text-muted-foreground">Sign in to see your submitted filings.</p>}
+        {submissions.data && submissions.data.length === 0 && (
+          <p className="text-sm text-muted-foreground">No filings submitted yet.</p>
+        )}
+        {submissions.data?.map((filing) => {
+          const offence = offences.find((item) => item.id === filing.offenceId);
+          return (
+            <div key={filing.id} className="rounded-lg border border-border bg-card p-4 text-sm">
+              <div className="flex flex-wrap justify-between gap-2">
+                <p className="font-medium text-foreground">{offence ? localizeOffence(offence).title : filing.offenceId}</p>
+                <p className="text-xs text-muted-foreground">{new Date(filing.createdAt).toLocaleString()}</p>
+              </div>
+              <p className="mt-1 text-muted-foreground">
+                {filing.complainantName} · {filing.phone} · {filing.policeStation} · {filing.incidentDate}
+              </p>
+              <p className="mt-2 text-foreground">{filing.description}</p>
+            </div>
+          );
+        })}
+      </section>
     </div>
   );
 }
