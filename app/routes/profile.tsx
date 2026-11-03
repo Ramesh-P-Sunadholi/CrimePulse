@@ -2,8 +2,10 @@ import { useState } from "react";
 import {
   IconArrowRight,
   IconBooks,
+  IconChevronDown,
   IconFileText,
   IconFolder,
+  IconMail,
   IconScale,
   IconSearch,
   IconUserCircle,
@@ -44,6 +46,8 @@ export default function ProfileRoute() {
   const addLawyer = useActionMutation("add-lawyer");
   const removeLawyer = useActionMutation("remove-lawyer");
   const [lawyerEmail, setLawyerEmail] = useState("");
+  const [showContact, setShowContact] = useState(false);
+  const contactLawyers = useActionQuery("list-contact-lawyers", undefined, { enabled: showContact });
   const { profile: p } = page;
 
   const displayName = session?.name || session?.email?.split("@")[0] || "";
@@ -100,6 +104,50 @@ export default function ProfileRoute() {
             </Link>
           ))}
         </div>
+      </section>
+
+      <section className={cn(panel, "space-y-4")}>
+        <button
+          type="button"
+          onClick={() => setShowContact((open) => !open)}
+          aria-expanded={showContact}
+          className="flex w-full items-center justify-between gap-4 text-left"
+        >
+          <span className="flex items-center gap-3">
+            <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+              <IconMail className="size-5" />
+            </span>
+            <span>
+              <span className="block text-sm font-semibold text-foreground">Contact a lawyer</span>
+              <span className="block text-xs text-muted-foreground">Email a lawyer about your case</span>
+            </span>
+          </span>
+          <IconChevronDown className={cn("size-5 text-muted-foreground transition-transform", showContact && "rotate-180")} />
+        </button>
+
+        {showContact && (
+          <div className="space-y-3 border-t border-border pt-4">
+            {contactLawyers.isLoading ? (
+              <p className="text-sm text-muted-foreground">Loading lawyers...</p>
+            ) : contactLawyers.data?.length ? (
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {contactLawyers.data.map((lawyerContact) => (
+                  <li key={lawyerContact}>
+                    <a
+                      href={`mailto:${lawyerContact}`}
+                      className="flex items-center gap-3 rounded-lg border border-border p-4 text-sm transition-colors hover:border-primary hover:bg-accent"
+                    >
+                      <IconScale className="size-5 shrink-0 text-primary" />
+                      <span className="truncate font-medium text-foreground">{lawyerContact}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">No lawyers are available to contact yet.</p>
+            )}
+          </div>
+        )}
       </section>
 
       <ProfilePhotoCard />
