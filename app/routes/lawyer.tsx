@@ -1,6 +1,7 @@
 import { IconScale } from "@tabler/icons-react";
 import { Link } from "react-router";
 
+import { ProfilePhotoCard } from "@/components/profile-photo-card";
 import { useActionQuery } from "@agent-native/core/client/hooks";
 import { APP_TITLE } from "@/lib/app-config";
 
@@ -44,6 +45,8 @@ export default function LawyerRoute() {
 
       {cases.data && isLawyer && (
         <>
+          <ProfilePhotoCard />
+
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
               <p className="text-xs text-muted-foreground">Saved cases</p>

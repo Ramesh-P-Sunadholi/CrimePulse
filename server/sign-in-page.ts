@@ -41,16 +41,21 @@ button:disabled{opacity:.6;cursor:default}
   </div>
 
   <section id="panel-lawyer" role="tabpanel" class="hidden">
-    <h1>Lawyer sign in</h1>
-    <p class="sub">Secure access for legal professionals.</p>
+    <h1 id="lawyer-title">Lawyer sign in</h1>
+    <p class="sub" id="lawyer-sub">Secure access for legal professionals.</p>
     <form id="lawyer-form">
+      <div id="lawyer-name-field" class="hidden">
+        <label for="lawyer-name">Full name</label>
+        <input id="lawyer-name" autocomplete="name" placeholder="Full name">
+      </div>
       <label for="lawyer-email">Email</label>
       <input id="lawyer-email" type="email" autocomplete="username" required placeholder="you@lawfirm.com">
       <label for="lawyer-password">Password</label>
-      <input id="lawyer-password" type="password" autocomplete="current-password" required placeholder="Password">
+      <input id="lawyer-password" type="password" autocomplete="current-password" required minlength="8" placeholder="Password">
       <p class="msg" id="lawyer-msg" role="alert"></p>
       <button type="submit" id="lawyer-submit">Sign in to portal</button>
     </form>
+    <p class="switch"><span id="lawyer-switch-text">New lawyer?</span> <a id="lawyer-toggle">Create account.</a></p>
   </section>
 
   <section id="panel-client" role="tabpanel">
@@ -112,34 +117,67 @@ button:disabled{opacity:.6;cursor:default}
   var lawyerForm = document.getElementById("lawyer-form");
   var lawyerMsg = document.getElementById("lawyer-msg");
   var lawyerSubmit = document.getElementById("lawyer-submit");
+  var lawyerName = document.getElementById("lawyer-name");
+  var lawyerNameField = document.getElementById("lawyer-name-field");
+  var lawyerPassword = document.getElementById("lawyer-password");
+  var lawyerSignUp = false;
+
+  function enterLawyerPortal(noAccessMessage) {
+    return fetch(ACTIONS + "/list-cases", { credentials: "same-origin" })
+      .then(function (res) { return res.ok ? res.json() : {}; })
+      .then(function (data) {
+        if (data.role === "lawyer" || data.role === "admin") {
+          window.location.replace("/lawyer");
+          return;
+        }
+        return fetch("_agent-native/auth/logout", { method: "POST", credentials: "same-origin" })
+          .then(function () {
+            lawyerMsg.textContent = noAccessMessage;
+            lawyerSubmit.disabled = false;
+          });
+      });
+  }
+
+  function renderLawyerMode() {
+    lawyerNameField.classList.toggle("hidden", !lawyerSignUp);
+    lawyerName.required = lawyerSignUp;
+    lawyerPassword.autocomplete = lawyerSignUp ? "new-password" : "current-password";
+    document.getElementById("lawyer-title").textContent = lawyerSignUp ? "Create lawyer account" : "Lawyer sign in";
+    document.getElementById("lawyer-sub").textContent = lawyerSignUp
+      ? "Use the same email an admin added for you."
+      : "Secure access for legal professionals.";
+    lawyerSubmit.textContent = lawyerSignUp ? "Create account" : "Sign in to portal";
+    document.getElementById("lawyer-switch-text").textContent = lawyerSignUp
+      ? "Already have an account?"
+      : "New lawyer?";
+    document.getElementById("lawyer-toggle").textContent = lawyerSignUp ? "Sign in." : "Create account.";
+    lawyerMsg.textContent = "";
+  }
+
+  document.getElementById("lawyer-toggle").addEventListener("click", function () {
+    lawyerSignUp = !lawyerSignUp;
+    renderLawyerMode();
+  });
 
   lawyerForm.addEventListener("submit", function (event) {
     event.preventDefault();
     lawyerMsg.textContent = "";
     lawyerSubmit.disabled = true;
-    postJson(AUTH + "/sign-in/email", {
-      email: document.getElementById("lawyer-email").value.trim(),
-      password: document.getElementById("lawyer-password").value
-    })
+    var email = document.getElementById("lawyer-email").value.trim();
+    var password = lawyerPassword.value;
+    var request = lawyerSignUp
+      ? postJson(AUTH + "/sign-up/email", { name: lawyerName.value.trim(), email: email, password: password })
+      : postJson(AUTH + "/sign-in/email", { email: email, password: password });
+    request
       .then(function (result) {
         if (!result.ok) {
-          lawyerMsg.textContent = errorText(result.data, "The email or password is incorrect.");
+          lawyerMsg.textContent = errorText(result.data, lawyerSignUp ? "Could not create the account. Try again." : "The email or password is incorrect.");
           lawyerSubmit.disabled = false;
           return;
         }
-        return fetch(ACTIONS + "/list-cases", { credentials: "same-origin" })
-          .then(function (res) { return res.ok ? res.json() : {}; })
-          .then(function (data) {
-            if (data.role === "lawyer" || data.role === "admin") {
-              window.location.replace("/lawyer");
-              return;
-            }
-            return fetch("_agent-native/auth/logout", { method: "POST", credentials: "same-origin" })
-              .then(function () {
-                lawyerMsg.textContent = "This account does not have lawyer access.";
-                lawyerSubmit.disabled = false;
-              });
-          });
+        return enterLawyerPortal(lawyerSignUp
+          ? "Account created. Ask an admin to add this email as a lawyer, then sign in here."
+          : "This account does not have lawyer access.");
       })
       .catch(function () {
         lawyerMsg.textContent = "Could not reach the server. Try again.";
