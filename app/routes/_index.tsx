@@ -1,4 +1,16 @@
-import { IconPaperclip, IconScale, IconSearch, IconX } from "@tabler/icons-react";
+import {
+  IconBook2,
+  IconFileDescription,
+  IconFileSearch,
+  IconFileText,
+  IconGavel,
+  IconListNumbers,
+  IconPaperclip,
+  IconScale,
+  IconSearch,
+  IconSparkles,
+  IconX,
+} from "@tabler/icons-react";
 import { useRef, useState, type FormEvent } from "react";
 
 import { OffenceCard } from "@/components/offence-card";
@@ -80,7 +92,8 @@ export default function AnalyzeRoute() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-6 py-6">
-      <section className="min-w-0 space-y-4 rounded-lg border border-border border-t-4 border-t-[#1d3f63] bg-card p-6 shadow-sm">
+      <section className="relative min-w-0 space-y-4 overflow-hidden rounded-lg border border-border border-t-4 border-t-[#1d3f63] bg-card p-6 shadow-sm">
+        <IconGavel aria-hidden className="pointer-events-none absolute -right-6 -top-6 size-48 rotate-12 text-primary/5" />
         <div className="records-kicker flex items-center gap-2 text-primary">
           <IconScale className="size-4" />
           {t.analyze.eyebrow}
@@ -154,6 +167,28 @@ export default function AnalyzeRoute() {
         </form>
       </section>
 
+      {!submitted && (
+        <section className="grid gap-4 md:grid-cols-3">
+          {[
+            { icon: IconFileDescription, title: "Describe", body: "Write what happened in your own words." },
+            { icon: IconSparkles, title: "Match", body: "We find the offences and civil claims that fit." },
+            { icon: IconBook2, title: "Act", body: "See the documents and the filing route for each." },
+          ].map((step, index) => (
+            <div key={step.title} className="flex items-start gap-4 rounded-lg border border-border bg-card p-4 shadow-sm">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                <step.icon className="size-5" />
+              </span>
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-foreground">
+                  {index + 1}. {step.title}
+                </p>
+                <p className="text-sm text-muted-foreground">{step.body}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
       {submitted?.error && (
         <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {t.analyze.error}
@@ -163,7 +198,10 @@ export default function AnalyzeRoute() {
       {submitted?.steps && (
         <Card className="space-y-4 p-5">
           <div className="space-y-1">
-            <h2 className="records-kicker text-primary">Step-by-step solution</h2>
+            <h2 className="records-kicker flex items-center gap-2 text-primary">
+              <IconListNumbers className="size-4" />
+              Step-by-step solution
+            </h2>
             <p className="text-base font-medium leading-relaxed text-foreground">{submitted.steps.summary}</p>
           </div>
           <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-foreground">
@@ -181,7 +219,10 @@ export default function AnalyzeRoute() {
       )}
 
       {submitted?.results && submitted.results.length === 0 && (
-        <div className="rounded-lg border border-dashed border-border bg-card/60 px-6 py-12 text-center">
+        <div className="flex flex-col items-center rounded-lg border border-dashed border-border bg-card/60 px-6 py-12 text-center">
+          <span className="mb-4 flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <IconFileSearch className="size-7" />
+          </span>
           <p className="font-medium text-foreground">{t.analyze.noMatchTitle}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t.analyze.noMatchBody}</p>
         </div>
@@ -198,8 +239,11 @@ export default function AnalyzeRoute() {
                   <ul className="space-y-2">
                     {match.documents.map((doc) => (
                       <li key={doc.id} className="rounded-md border border-border bg-background/60 px-3 py-2 text-sm">
-                        <p className="font-medium text-foreground">{doc.name}</p>
-                        <p className="text-muted-foreground">{doc.purpose} · {doc.filingRoute}</p>
+                        <p className="flex items-center gap-2 font-medium text-foreground">
+                          <IconFileText className="size-4 shrink-0 text-primary" />
+                          {doc.name}
+                        </p>
+                        <p className="pl-6 text-muted-foreground">{doc.purpose} · {doc.filingRoute}</p>
                       </li>
                     ))}
                   </ul>
