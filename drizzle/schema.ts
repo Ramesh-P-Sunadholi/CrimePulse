@@ -39,6 +39,12 @@ export const lawyers = pgTable("lawyers", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const profilePhotos = pgTable("profile_photos", {
+  email: text("email").primaryKey(),
+  imageData: text("image_data").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const caseFilings = pgTable("case_filings", {
   id: text("id").primaryKey(),
   ownerEmail: text("owner_email").notNull(),

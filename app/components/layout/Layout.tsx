@@ -102,9 +102,6 @@ function LayoutShell({ children }: LayoutProps) {
             </div>
 
             <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3">
-              <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-widest text-[hsl(var(--sidebar-foreground))] opacity-60">
-                Menu
-              </p>
               {navItems.map((item) => (
                 <NavLink key={item.to} to={item.to} end={item.to === "/"} className={navLinkClass}>
                   <item.icon className="size-4 shrink-0" />

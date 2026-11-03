@@ -57,6 +57,13 @@
       "when": 1793685235474,
       "tag": "0007_plain_scarecrow",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793686673742,
+      "tag": "0008_freezing_wendell_vaughn",
+      "breakpoints": true
     }
   ]
 }
