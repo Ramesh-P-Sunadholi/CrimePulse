@@ -31,6 +31,7 @@ export default function FilingRoute() {
 
   const selectedSource = offences.find((offence) => offence.id === selectedId) ?? offences[0];
   const selected = selectedSource ? localizeOffence(selectedSource) : undefined;
+  const isCivil = selectedSource?.category === "civil";
   const selectedDocuments = useMemo(
     () => documents.filter((doc) => doc.offenceId === selectedSource?.id),
     [documents, selectedSource?.id],
@@ -70,21 +71,35 @@ export default function FilingRoute() {
       {isLoading && <p className="text-sm text-muted-foreground">{t.filing.loading}</p>}
 
       <div className="grid gap-6 md:grid-cols-[240px_1fr]">
-        <nav className="flex flex-col gap-1">
-          {offences.map((offence) => (
-            <button
-              key={offence.id}
-              type="button"
-              onClick={() => setSelectedId(offence.id)}
-              className={cn(
-                "rounded-md px-3 py-2 text-left text-sm font-medium transition-colors",
-                selectedSource?.id === offence.id
-                  ? "bg-accent text-accent-foreground"
-                  : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-              )}
-            >
-              {localizeOffence(offence).title}
-            </button>
+        <nav className="flex flex-col gap-5">
+          {(
+            [
+              { category: "criminal", label: "Criminal" },
+              { category: "civil", label: "Civil" },
+            ] as const
+          ).map((group) => (
+            <div key={group.category} className="flex flex-col gap-1">
+              <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                {group.label}
+              </p>
+              {offences
+                .filter((offence) => offence.category === group.category)
+                .map((offence) => (
+                  <button
+                    key={offence.id}
+                    type="button"
+                    onClick={() => setSelectedId(offence.id)}
+                    className={cn(
+                      "rounded-md px-3 py-2 text-left text-sm font-medium transition-colors",
+                      selectedSource?.id === offence.id
+                        ? "bg-accent text-accent-foreground"
+                        : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+                    )}
+                  >
+                    {localizeOffence(offence).title}
+                  </button>
+                ))}
+            </div>
           ))}
         </nav>
 
@@ -123,11 +138,14 @@ export default function FilingRoute() {
         <div className="space-y-1">
           <h2 className="text-xl font-semibold tracking-tight text-foreground">Register a complaint</h2>
           <p className="text-sm text-muted-foreground">
-            {selected
-              ? `Complaint for: ${selected.title}. Select a different offence above to change it. Your complaint is saved to your account and can be reviewed by a lawyer.`
-              : "Select an offence above first."}
+            {isCivil
+              ? "Civil matters are not filed with the police. Use the court, tribunal or authority listed in the documents above."
+              : selected
+                ? `Complaint for: ${selected.title}. Select a different offence above to change it. Your complaint is saved to your account and can be reviewed by a lawyer.`
+                : "Select an offence above first."}
           </p>
         </div>
+        {!isCivil && (
         <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1 text-sm font-medium text-foreground">
             Complainant name
@@ -165,6 +183,7 @@ export default function FilingRoute() {
             {submitFiling.isError && <p className="text-sm text-destructive">Could not submit. Sign in and check the fields.</p>}
           </div>
         </form>
+        )}
       </section>
 
       <section className="space-y-3">

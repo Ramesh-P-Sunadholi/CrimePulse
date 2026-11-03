@@ -12,6 +12,7 @@ export const offences = pgTable("offences", {
   cognizable: boolean("cognizable").notNull().default(false),
   bailable: boolean("bailable").notNull().default(false),
   courtCanConsider: boolean("court_can_consider").notNull().default(true),
+  category: text("category").notNull().default("criminal"),
 });
 
 export const filingDocuments = pgTable("filing_documents", {
