@@ -132,7 +132,9 @@ export function ProfilePhotoCard() {
             </button>
           )}
         </div>
-        {savePhoto.isError && <p className="text-sm text-destructive">Could not save the photo. Please try again.</p>}
+        {savePhoto.isError && (
+          <p className="text-sm text-destructive">Could not save the photo: {savePhoto.error.message}</p>
+        )}
       </div>
     </section>
   );
