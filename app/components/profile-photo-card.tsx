@@ -1,5 +1,5 @@
-import { IconCamera, IconTrash, IconUserCircle } from "@tabler/icons-react";
-import { useRef } from "react";
+import { IconCamera, IconCheck, IconTrash, IconUserCircle, IconX } from "@tabler/icons-react";
+import { useRef, useState } from "react";
 
 import { useActionMutation, useActionQuery } from "@agent-native/core/client/hooks";
 
@@ -38,26 +38,45 @@ export function ProfilePhotoCard() {
   const photo = useActionQuery("get-profile-photo");
   const savePhoto = useActionMutation("set-profile-photo");
   const fileInput = useRef<HTMLInputElement>(null);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [preparing, setPreparing] = useState(false);
   const imageData = photo.data?.imageData ?? null;
+  const shownImage = draft ?? imageData;
 
   async function handleFile(file: File | undefined) {
     if (!file || !file.type.startsWith("image/")) return;
-    const dataUrl = await resizeToDataUrl(file);
-    savePhoto.mutate({ imageData: dataUrl }, { onSuccess: () => photo.refetch() });
+    setPreparing(true);
+    try {
+      setDraft(await resizeToDataUrl(file));
+    } finally {
+      setPreparing(false);
+    }
+  }
+
+  function saveDraft() {
+    if (!draft) return;
+    savePhoto.mutate({ imageData: draft }, { onSuccess: () => { setDraft(null); void photo.refetch(); } });
+  }
+
+  function deletePhoto() {
+    if (!window.confirm("Delete your profile photo?")) return;
+    savePhoto.mutate({ imageData: null }, { onSuccess: () => { setDraft(null); void photo.refetch(); } });
   }
 
   return (
     <section className="flex flex-col gap-5 rounded-lg border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center">
       <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent text-accent-foreground">
-        {imageData ? (
-          <img src={imageData} alt="Profile photo" className="size-full object-cover" />
+        {shownImage ? (
+          <img src={shownImage} alt="Profile photo" className="size-full object-cover" />
         ) : (
           <IconUserCircle className="size-12" />
         )}
       </div>
       <div className="flex-1 space-y-2">
         <p className="font-medium text-foreground">Profile photo</p>
-        <p className="text-sm text-muted-foreground">JPG, PNG or WebP. It is cropped to a square.</p>
+        <p className="text-sm text-muted-foreground">
+          {draft ? "Preview. Save to keep this photo." : "JPG, PNG or WebP. It is cropped to a square."}
+        </p>
         <div className="flex flex-wrap gap-2 pt-1">
           <input
             ref={fileInput}
@@ -69,28 +88,51 @@ export function ProfilePhotoCard() {
               event.target.value = "";
             }}
           />
-          <button
-            type="button"
-            onClick={() => fileInput.current?.click()}
-            disabled={savePhoto.isPending}
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground disabled:opacity-60"
-          >
-            <IconCamera className="size-4" />
-            {savePhoto.isPending ? "Saving..." : imageData ? "Change photo" : "Upload photo"}
-          </button>
-          {imageData && (
+          {draft ? (
+            <>
+              <button
+                type="button"
+                onClick={saveDraft}
+                disabled={savePhoto.isPending}
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground disabled:opacity-60"
+              >
+                <IconCheck className="size-4" />
+                {savePhoto.isPending ? "Saving..." : "Save photo"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setDraft(null)}
+                disabled={savePhoto.isPending}
+                className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm font-medium text-foreground disabled:opacity-60"
+              >
+                <IconX className="size-4" />
+                Cancel
+              </button>
+            </>
+          ) : (
             <button
               type="button"
-              onClick={() => savePhoto.mutate({ imageData: null }, { onSuccess: () => photo.refetch() })}
+              onClick={() => fileInput.current?.click()}
+              disabled={preparing || savePhoto.isPending}
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground disabled:opacity-60"
+            >
+              <IconCamera className="size-4" />
+              {preparing ? "Preparing..." : imageData ? "Change photo" : "Upload photo"}
+            </button>
+          )}
+          {imageData && !draft && (
+            <button
+              type="button"
+              onClick={deletePhoto}
               disabled={savePhoto.isPending}
               className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm font-medium text-destructive disabled:opacity-60"
             >
               <IconTrash className="size-4" />
-              Remove
+              Delete photo
             </button>
           )}
         </div>
-        {savePhoto.isError && <p className="text-sm text-destructive">Could not save the photo. Try a smaller image.</p>}
+        {savePhoto.isError && <p className="text-sm text-destructive">Could not save the photo. Please try again.</p>}
       </div>
     </section>
   );
