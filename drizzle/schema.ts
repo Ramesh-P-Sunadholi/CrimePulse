@@ -12,6 +12,7 @@ export const offences = pgTable("offences", {
   cognizable: boolean("cognizable").notNull().default(false),
   bailable: boolean("bailable").notNull().default(false),
   courtCanConsider: boolean("court_can_consider").notNull().default(true),
+  category: text("category").notNull().default("criminal"),
 });
 
 export const filingDocuments = pgTable("filing_documents", {
@@ -29,5 +30,24 @@ export const incidentCases = pgTable("incident_cases", {
   ownerEmail: text("owner_email").notNull(),
   description: text("description").notNull(),
   offenceIds: text("offence_ids").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const lawyers = pgTable("lawyers", {
+  email: text("email").primaryKey(),
+  addedByEmail: text("added_by_email").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const caseFilings = pgTable("case_filings", {
+  id: text("id").primaryKey(),
+  ownerEmail: text("owner_email").notNull(),
+  offenceId: text("offence_id").notNull(),
+  complainantName: text("complainant_name").notNull(),
+  phone: text("phone").notNull(),
+  address: text("address").notNull(),
+  incidentDate: text("incident_date").notNull(),
+  policeStation: text("police_station").notNull(),
+  description: text("description").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

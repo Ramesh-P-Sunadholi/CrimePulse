@@ -50,6 +50,7 @@ function LayoutShell({ children }: LayoutProps) {
     { to: "/filing", label: t.nav.filing },
     { to: "/profile", label: page.nav.profile },
     { to: "/cases", label: "Saved cases" },
+    { to: "/lawyer", label: "Lawyer login" },
   ];
 
   return (

@@ -1,0 +1,34 @@
+{% macro flag(label, on) -%}
+<div class="flag {{ 'on' if on else 'off' }}"><span class="flag-mark">{{ '✓' if on else '✕' }}</span><span>{{ label }}</span></div>
+{%- endmacro %}
+
+{% macro offence_card(o, t, show_docs=false) -%}
+<article class="card offence">
+  <div class="badge">{{ o.act }} · {{ o.section }}</div>
+  <h3 class="offence-title">{{ o.title }}</h3>
+  <p class="muted">{{ o.summary }}</p>
+  <div class="punishment">
+    <p class="kicker accent">{{ t.common.punishment }}</p>
+    <p>{{ o.punishment }}</p>
+  </div>
+  <div class="flags">
+    {{ flag(t.flags.punishable, o.is_punishable) }}
+    {{ flag(t.flags.courtCanConsider, o.court_can_consider) }}
+    {{ flag(t.flags.cognizable, o.cognizable) }}
+    {{ flag(t.flags.bailable, o.bailable) }}
+  </div>
+  {% if show_docs and o.documents %}
+  <div class="docs">
+    <p class="kicker">{{ t.common.documents }}</p>
+    <ul>
+      {% for d in o.documents %}
+      <li>
+        <p class="strong">{{ d.name }}</p>
+        <p class="muted">{{ d.purpose }} · {{ d.filing_route }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</article>
+{%- endmacro %}

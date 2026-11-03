@@ -14,8 +14,12 @@ export default function CasesRoute() {
   const { session } = useSession();
   const cases = useActionQuery("list-cases");
   const offences = useActionQuery("list-offences");
+  const canViewAll = cases.data?.role === "admin" || cases.data?.role === "lawyer";
+  const users = useActionQuery("list-users", undefined, { enabled: canViewAll });
+  const owners = new Map((users.data ?? []).map((user) => [user.email, user]));
   const titles = new Map((offences.data ?? []).map((offence) => [offence.id, offence.title]));
   const mineOnly = searchParams.get("view") === "mine";
+  const showAll = canViewAll && !mineOnly;
   const visibleCases = (cases.data?.cases ?? []).filter(
     (item) => !mineOnly || item.ownerEmail === session?.email,
   );
@@ -28,7 +32,7 @@ export default function CasesRoute() {
           Saved cases
         </div>
         <h1 className="text-4xl font-semibold leading-tight tracking-tight text-foreground">
-          {cases.data?.isAdmin && !mineOnly ? "All users' cases" : "Your cases"}
+          {showAll ? "All users' cases" : "Your cases"}
         </h1>
       </section>
 
@@ -45,8 +49,33 @@ export default function CasesRoute() {
         <article key={item.id} className="space-y-3 rounded-lg border border-border bg-card p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>{new Date(item.createdAt).toLocaleString()}</span>
-            {cases.data?.isAdmin && !mineOnly && <span className="font-medium text-foreground">{item.ownerEmail}</span>}
+            {showAll && <span className="font-medium text-foreground">{item.ownerEmail}</span>}
           </div>
+          {showAll && (
+            <div className="grid gap-1 rounded-md border border-border bg-background px-3 py-2 text-xs text-muted-foreground sm:grid-cols-2">
+              <span>
+                Name: <span className="text-foreground">{owners.get(item.ownerEmail)?.name || "—"}</span>
+              </span>
+              <span>
+                Email: <span className="text-foreground">{item.ownerEmail}</span>
+              </span>
+              <span>
+                Joined:{" "}
+                <span className="text-foreground">
+                  {owners.get(item.ownerEmail) ? new Date(owners.get(item.ownerEmail)!.createdAt).toLocaleDateString() : "—"}
+                </span>
+              </span>
+              <span>
+                Last active:{" "}
+                <span className="text-foreground">
+                  {owners.get(item.ownerEmail)?.lastSeen ? new Date(owners.get(item.ownerEmail)!.lastSeen!).toLocaleString() : "—"}
+                </span>
+              </span>
+              <span>
+                Total cases: <span className="text-foreground">{owners.get(item.ownerEmail)?.caseCount ?? "—"}</span>
+              </span>
+            </div>
+          )}
           <p className="text-sm leading-relaxed text-foreground">{item.description}</p>
           <ul className="list-disc pl-5 text-sm text-muted-foreground">
             {item.offenceIds

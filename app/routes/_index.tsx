@@ -79,8 +79,8 @@ export default function AnalyzeRoute() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 px-6 py-10">
-      <section className="space-y-4 border-t-2 border-primary pt-6">
+    <div className="mx-auto max-w-6xl space-y-6 px-6 py-6">
+      <section className="min-w-0 space-y-4 rounded-lg border border-border border-t-4 border-t-[#1d3f63] bg-card p-6 shadow-sm">
         <div className="records-kicker flex items-center gap-2 text-primary">
           <IconScale className="size-4" />
           {t.analyze.eyebrow}
@@ -89,7 +89,6 @@ export default function AnalyzeRoute() {
           {t.analyze.title}
         </h1>
         <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">{t.analyze.intro}</p>
-        <p>this is example</p>
         <form className="space-y-3" onSubmit={handleSubmit}>
           <textarea
             value={description}

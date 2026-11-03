@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "macros.html" import offence_card %}
+{% block title %}CrimePulse{% endblock %}
+{% block content %}
+{% set g = page.guided %}
+<div class="page narrow">
+  <section class="intro">
+    <p class="kicker accent">{{ g.eyebrow }}</p>
+    <h1>{{ g.title }}</h1>
+    <p class="lead">{{ g.intro }}</p>
+  </section>
+
+  <form method="post" action="/guided" class="card wizard">
+    <div class="progress" aria-label="{{ step_label }}">
+      {% for i in range(3) %}<span class="{{ 'on' if i <= step else '' }}"></span>{% endfor %}
+    </div>
+    <p class="kicker">{{ step_label }}</p>
+
+    <input type="hidden" name="step" value="{{ step }}">
+    {% if step != 0 %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+    {% if step != 1 %}
+    <input type="hidden" name="date" value="{{ date }}">
+    <input type="hidden" name="place" value="{{ place }}">
+    {% endif %}
+    {% if step != 2 %}<input type="hidden" name="details" value="{{ details }}">{% endif %}
+
+    {% if step == 0 %}
+    <fieldset class="kinds">
+      <legend class="h2">{{ g.kindTitle }}</legend>
+      <div class="kind-grid">
+        {% for kind_id, label in kinds %}
+        <label class="kind-card{% if kind == kind_id %} selected{% endif %}">
+          <input type="radio" name="kind" value="{{ kind_id }}"{% if kind == kind_id %} checked{% endif %}>
+          <span>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% elif step == 1 %}
+    <div class="stack">
+      <h2 class="h2">{{ g.whenTitle }}</h2>
+      <label class="field"><span>{{ g.date }}</span>
+        <input type="date" name="date" value="{{ date }}">
+      </label>
+      <label class="field"><span>{{ g.place }}</span>
+        <input type="text" name="place" value="{{ place }}" placeholder="{{ g.placePlaceholder }}">
+      </label>
+    </div>
+    {% else %}
+    <div class="stack">
+      <h2 class="h2">{{ g.detailsTitle }}</h2>
+      <p class="muted">{{ g.detailsHint }}</p>
+      <textarea name="details" rows="6" placeholder="{{ g.detailsPlaceholder }}">{{ details }}</textarea>
+    </div>
+    {% endif %}
+
+    <div class="row between">
+      <button type="submit" name="action" value="back" class="btn outline"{% if step == 0 %} disabled{% endif %}>{{ g.back }}</button>
+      {% if step < 2 %}
+      <button type="submit" name="action" value="next" class="btn primary"{% if step == 0 and not kind %} disabled{% endif %}>{{ g.next }}</button>
+      {% else %}
+      <button type="submit" name="action" value="analyze" class="btn primary"{% if details|trim|length < 10 %} disabled{% endif %}>{{ g.analyze }}</button>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if analyze_error %}
+  <p class="alert">{{ t.analyze.error }}</p>
+  {% endif %}
+
+  {% if results is not none and results|length == 0 %}
+  <div class="empty small">{{ g.noMatch }}</div>
+  {% endif %}
+
+  {% if results %}
+  <section class="stack">
+    <h2 class="kicker accent">{{ g.resultsTitle }}</h2>
+    {% for match in results %}
+      {{ offence_card(match, t) }}
+    {% endfor %}
+    <a class="link" href="/filing">{{ g.viewFiling }}</a>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

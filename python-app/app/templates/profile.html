@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page narrow">
+  <section class="intro">
+    <p class="kicker accent">{{ page.profile.eyebrow }}</p>
+    <h1>{{ page.profile.title }}</h1>
+    <p class="lead">{{ page.profile.intro }}</p>
+  </section>
+
+  <section class="card">
+    <h2 class="kicker accent">{{ page.profile.accountTitle }}</h2>
+    <dl class="kv">
+      <dt>{{ page.profile.name }}</dt>
+      <dd>{{ user.name or '—' }}</dd>
+      <dt>{{ page.profile.email }}</dt>
+      <dd>{{ user.email }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2 class="kicker accent">{{ page.profile.preferencesTitle }}</h2>
+    <form method="get" action="/set-language">
+      <input type="hidden" name="next" value="/profile">
+      <label class="field">
+        <span>{{ page.profile.languageLabel }}</span>
+        <select name="lang" onchange="this.form.submit()">
+          {% for code, label in locales %}
+          <option value="{{ code }}"{% if code == locale %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <span class="small muted">{{ page.profile.languageHint }}</span>
+      </label>
+      <noscript><button type="submit" class="btn outline">OK</button></noscript>
+    </form>
+  </section>
+
+  {% if is_admin and users is not none %}
+  <section class="card">
+    <h2 class="kicker accent">Users</h2>
+    {% if users %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Joined</th>
+            <th>Last active</th>
+            <th>Cases</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>{{ u.name or '—' }}</td>
+            <td>{{ u.email }}</td>
+            <td class="muted">{{ u.created_at|fdate }}</td>
+            <td class="muted">{{ u.last_seen|fdatetime }}</td>
+            <td>{{ u.case_count }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">No users yet.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="stack">
+    <h2 class="kicker accent">Saved cases</h2>
+    <div class="link-grid">
+      <a class="link-tile" href="/cases?view=all">Admin: all users' cases <span>→</span></a>
+      <a class="link-tile" href="/cases?view=mine">User: my cases <span>→</span></a>
+    </div>
+  </section>
+
+  <section class="stack">
+    <h2 class="kicker accent">{{ page.profile.quickLinksTitle }}</h2>
+    <div class="link-grid">
+      <a class="link-tile" href="/filing">{{ page.profile.openFiling }} <span>→</span></a>
+      <a class="link-tile" href="/library">{{ page.profile.openLibrary }} <span>→</span></a>
+    </div>
+  </section>
+</div>
+{% endblock %}
