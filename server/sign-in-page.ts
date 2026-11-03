@@ -6,71 +6,71 @@ export const SIGN_IN_HTML = `<!DOCTYPE html>
 <title>CrimePulse - Sign in</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#fff;color:#0f1c2e}
-.split{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
-.panel{display:flex;align-items:center;justify-content:center;padding:3rem 2rem}
-.lawyer{background:#0c1a2b;color:#fff}
-.card{width:100%;max-width:22rem}
-.brand{display:flex;align-items:center;gap:.6rem;font-size:1.2rem;font-weight:600;margin-bottom:2.5rem}
-.brand-mark{display:inline-flex;width:2.25rem;height:2.25rem;align-items:center;justify-content:center;border-radius:.5rem;background:#1d3f63;color:#fff}
-.lawyer .brand-mark{background:#2563eb}
-h1{font-size:2rem;line-height:1.2;margin:0 0 .5rem;font-weight:700}
-.sub{margin:0 0 2rem;color:#5b6b7f}
-.lawyer .sub{color:#b8c4d3}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f1c2e;background:radial-gradient(circle at top left,#dbeafe,transparent 45%),radial-gradient(circle at bottom right,#e0e7ff,transparent 40%),#f8fafc}
+.card{width:100%;max-width:26rem;background:#fff;border-radius:1.25rem;box-shadow:0 20px 50px -20px rgba(15,28,46,.25);padding:2.25rem 2rem}
+.brand{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin-bottom:1.75rem}
+.brand-mark{display:inline-flex;width:3rem;height:3rem;align-items:center;justify-content:center;border-radius:.9rem;background:linear-gradient(135deg,#1d3f63,#2563eb);color:#fff;font-size:1.4rem}
+.brand-name{font-size:1.15rem;font-weight:700;letter-spacing:.02em}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;padding:.25rem;margin-bottom:1.5rem;background:#eef2f7;border-radius:.75rem}
+.tab{height:2.4rem;border:0;border-radius:.6rem;background:transparent;color:#5b6b7f;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer}
+.tab[aria-selected=true]{background:#fff;color:#0f1c2e;box-shadow:0 1px 3px rgba(15,28,46,.12)}
+h1{font-size:1.35rem;margin:0 0 .35rem;font-weight:700}
+.sub{margin:0 0 1.5rem;color:#5b6b7f;font-size:.92rem}
 label{display:block;font-size:.85rem;font-weight:500;margin:0 0 .35rem}
-input{width:100%;height:2.75rem;padding:0 .9rem;margin-bottom:1rem;border-radius:.5rem;border:1px solid #cdd6e1;background:#f3f6fa;color:inherit;font:inherit;font-size:.95rem}
-input:focus{outline:2px solid #2563eb;outline-offset:1px}
-.lawyer input{background:transparent;border-color:#3b4f68;color:#fff}
-.lawyer input::placeholder{color:#8ea0b5}
-button[type=submit]{width:100%;height:2.75rem;border:0;border-radius:.5rem;background:#1d3f63;color:#fff;font:inherit;font-weight:600;letter-spacing:.02em;cursor:pointer}
-.lawyer button[type=submit]{background:#2563eb}
+input{width:100%;height:2.6rem;padding:0 .9rem;margin-bottom:1rem;border-radius:.6rem;border:1px solid #d5dde8;background:#fff;color:inherit;font:inherit;font-size:.95rem}
+input:focus{outline:2px solid #2563eb;outline-offset:1px;border-color:transparent}
+button[type=submit]{width:100%;height:2.7rem;margin-top:.25rem;border:0;border-radius:.6rem;background:linear-gradient(135deg,#1d3f63,#2563eb);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button[type=submit]:hover{filter:brightness(1.05)}
 button:disabled{opacity:.6;cursor:default}
-.msg{min-height:1.25rem;margin:0 0 .75rem;font-size:.85rem;color:#b91c1c}
-.lawyer .msg{color:#fca5a5}
+.msg{min-height:1.25rem;margin:0 0 .5rem;font-size:.85rem;color:#b91c1c}
 .switch{margin:1.25rem 0 0;text-align:center;font-size:.9rem;color:#5b6b7f}
-.switch a{color:#1d3f63;font-weight:600;cursor:pointer}
+.switch a{color:#2563eb;font-weight:600;cursor:pointer}
 .hidden{display:none}
-@media (max-width:820px){.split{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="split">
-  <section class="panel lawyer">
-    <div class="card">
-      <div class="brand"><span class="brand-mark">&#9878;</span>CrimePulse</div>
-      <h1>Lawyer Sign In</h1>
-      <p class="sub">Secure access for legal professionals.</p>
-      <form id="lawyer-form">
-        <label for="lawyer-email">Email</label>
-        <input id="lawyer-email" type="email" autocomplete="username" required placeholder="you@lawfirm.com">
-        <label for="lawyer-password">Password</label>
-        <input id="lawyer-password" type="password" autocomplete="current-password" required placeholder="Password">
-        <p class="msg" id="lawyer-msg" role="alert"></p>
-        <button type="submit" id="lawyer-submit">Sign in to portal</button>
-      </form>
-    </div>
+<main class="card">
+  <div class="brand">
+    <span class="brand-mark">&#9878;</span>
+    <span class="brand-name">CrimePulse</span>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab" id="tab-client" role="tab" aria-selected="true" aria-controls="panel-client">Client</button>
+    <button type="button" class="tab" id="tab-lawyer" role="tab" aria-selected="false" aria-controls="panel-lawyer">Lawyer</button>
+  </div>
+
+  <section id="panel-lawyer" role="tabpanel" class="hidden">
+    <h1>Lawyer sign in</h1>
+    <p class="sub">Secure access for legal professionals.</p>
+    <form id="lawyer-form">
+      <label for="lawyer-email">Email</label>
+      <input id="lawyer-email" type="email" autocomplete="username" required placeholder="you@lawfirm.com">
+      <label for="lawyer-password">Password</label>
+      <input id="lawyer-password" type="password" autocomplete="current-password" required placeholder="Password">
+      <p class="msg" id="lawyer-msg" role="alert"></p>
+      <button type="submit" id="lawyer-submit">Sign in to portal</button>
+    </form>
   </section>
-  <section class="panel">
-    <div class="card">
-      <div class="brand"><span class="brand-mark">&#9878;</span>CrimePulse</div>
-      <h1 id="client-title">Welcome Back, Client</h1>
-      <p class="sub" id="client-sub">Manage your legal matters with ease.</p>
-      <form id="client-form">
-        <div id="client-name-field" class="hidden">
-          <label for="client-name">Full name</label>
-          <input id="client-name" autocomplete="name" placeholder="Full name">
-        </div>
-        <label for="client-email">Email</label>
-        <input id="client-email" type="email" autocomplete="username" required placeholder="Email address">
-        <label for="client-password">Password</label>
-        <input id="client-password" type="password" autocomplete="current-password" required minlength="8" placeholder="Password">
-        <p class="msg" id="client-msg" role="alert"></p>
-        <button type="submit" id="client-submit">Continue to account</button>
-      </form>
-      <p class="switch"><span id="client-switch-text">Don't have an account?</span> <a id="client-toggle">Sign up now.</a></p>
-    </div>
+
+  <section id="panel-client" role="tabpanel">
+    <h1 id="client-title">Welcome back</h1>
+    <p class="sub" id="client-sub">Manage your legal matters with ease.</p>
+    <form id="client-form">
+      <div id="client-name-field" class="hidden">
+        <label for="client-name">Full name</label>
+        <input id="client-name" autocomplete="name" placeholder="Full name">
+      </div>
+      <label for="client-email">Email</label>
+      <input id="client-email" type="email" autocomplete="username" required placeholder="Email address">
+      <label for="client-password">Password</label>
+      <input id="client-password" type="password" autocomplete="current-password" required minlength="8" placeholder="Password">
+      <p class="msg" id="client-msg" role="alert"></p>
+      <button type="submit" id="client-submit">Continue to account</button>
+    </form>
+    <p class="switch"><span id="client-switch-text">Don't have an account?</span> <a id="client-toggle">Sign up now.</a></p>
   </section>
-</div>
+</main>
 <script>
 (function () {
   var AUTH = "_agent-native/auth/ba";
@@ -92,6 +92,22 @@ button:disabled{opacity:.6;cursor:default}
   function errorText(data, fallback) {
     return data.message || data.error || fallback;
   }
+
+  var tabs = {
+    client: { tab: document.getElementById("tab-client"), panel: document.getElementById("panel-client") },
+    lawyer: { tab: document.getElementById("tab-lawyer"), panel: document.getElementById("panel-lawyer") }
+  };
+
+  function showTab(name) {
+    Object.keys(tabs).forEach(function (key) {
+      var active = key === name;
+      tabs[key].tab.setAttribute("aria-selected", String(active));
+      tabs[key].panel.classList.toggle("hidden", !active);
+    });
+  }
+
+  tabs.client.tab.addEventListener("click", function () { showTab("client"); });
+  tabs.lawyer.tab.addEventListener("click", function () { showTab("lawyer"); });
 
   var lawyerForm = document.getElementById("lawyer-form");
   var lawyerMsg = document.getElementById("lawyer-msg");
@@ -143,7 +159,7 @@ button:disabled{opacity:.6;cursor:default}
     clientNameField.classList.toggle("hidden", !signUp);
     clientName.required = signUp;
     clientPassword.autocomplete = signUp ? "new-password" : "current-password";
-    document.getElementById("client-title").textContent = signUp ? "Create Your Account" : "Welcome Back, Client";
+    document.getElementById("client-title").textContent = signUp ? "Create your account" : "Welcome back";
     document.getElementById("client-sub").textContent = signUp
       ? "Start with your name, email and a password."
       : "Manage your legal matters with ease.";
