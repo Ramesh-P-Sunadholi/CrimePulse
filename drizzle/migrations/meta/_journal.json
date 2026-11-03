@@ -50,6 +50,13 @@
       "when": 1793800000000,
       "tag": "0006_civil_cases",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793685235474,
+      "tag": "0007_plain_scarecrow",
+      "breakpoints": true
     }
   ]
 }

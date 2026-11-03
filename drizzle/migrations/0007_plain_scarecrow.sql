@@ -1,0 +1,1 @@
+ALTER TABLE "offences" ADD COLUMN "category" text DEFAULT 'criminal' NOT NULL;
