@@ -59,6 +59,12 @@ export default function FilingRoute() {
           {t.filing.title}
         </h1>
         <p className="text-muted-foreground">{t.filing.intro}</p>
+        <a
+          href="#register-complaint"
+          className="inline-flex rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+        >
+          Register a complaint
+        </a>
       </header>
 
       {isLoading && <p className="text-sm text-muted-foreground">{t.filing.loading}</p>}
@@ -113,11 +119,13 @@ export default function FilingRoute() {
         )}
       </div>
 
-      <section className="space-y-4 rounded-lg border border-border bg-card p-6 shadow-sm">
+      <section id="register-complaint" className="scroll-mt-24 space-y-4 rounded-lg border border-border bg-card p-6 shadow-sm">
         <div className="space-y-1">
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">Submit your case filing</h2>
+          <h2 className="text-xl font-semibold tracking-tight text-foreground">Register a complaint</h2>
           <p className="text-sm text-muted-foreground">
-            {selected ? `Filing for: ${selected.title}` : "Select an offence above first."}
+            {selected
+              ? `Complaint for: ${selected.title}. Select a different offence above to change it. Your complaint is saved to your account and can be reviewed by a lawyer.`
+              : "Select an offence above first."}
           </p>
         </div>
         <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
@@ -160,7 +168,7 @@ export default function FilingRoute() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">Submitted filings</h2>
+        <h2 className="text-xl font-semibold tracking-tight text-foreground">Your registered complaints</h2>
         {submissions.isError && <p className="text-sm text-muted-foreground">Sign in to see your submitted filings.</p>}
         {submissions.data && submissions.data.length === 0 && (
           <p className="text-sm text-muted-foreground">No filings submitted yet.</p>
