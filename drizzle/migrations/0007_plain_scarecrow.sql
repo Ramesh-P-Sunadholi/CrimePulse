@@ -1,1 +1,1 @@
-ALTER TABLE "offences" ADD COLUMN "category" text DEFAULT 'criminal' NOT NULL;
+-- The offences.category column is added in 0006_civil_cases.sql.
