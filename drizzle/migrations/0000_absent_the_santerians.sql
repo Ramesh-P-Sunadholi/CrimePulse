@@ -35,7 +35,7 @@ INSERT INTO "offences" ("id","title","act","section","summary","keywords","punis
 ('dowry-death','Dowry death','Bharatiya Nyaya Sanhita, 2023 (BNS)','Section 80','Death of a woman within seven years of marriage in unnatural circumstances, where dowry harassment or demand is linked to the death.','dowry death,dowry,bride burning,married woman died,dowry demand','Imprisonment not less than 7 years, which may extend to life imprisonment.',true,true,false,true),
 ('hacking','Computer-related offences (hacking)','Information Technology Act, 2000','Section 66','Dishonestly or fraudulently doing an act covered by Section 43, such as unauthorised access, deletion or damage to a computer system.','hacking,hacked,account hacked,unauthorised access,password stolen,computer virus,data theft,phishing','Imprisonment up to 3 years, or fine up to Rs 5 lakh, or both.',true,true,true,true),
 ('obscene-electronic','Publishing obscene material electronically','Information Technology Act, 2000','Section 67','Publishing or transmitting obscene material in electronic form.','obscene,morphed photo,sending nude,explicit message,obscene video,obscene whatsapp','First conviction: imprisonment up to 3 years and fine up to Rs 5 lakh. Repeat offences attract higher terms.',true,true,false,true);
-
+--> statement-breakpoint
 INSERT INTO "filing_documents" ("id","offence_id","name","purpose","filing_route") VALUES
 ('theft-1','theft','Written complaint or FIR application','Records the incident and the property taken','Police station (FIR under BNSS Section 173)'),
 ('theft-2','theft','Proof of ownership or purchase','Establishes ownership and value of the stolen item','Attach to complaint'),
