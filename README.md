@@ -1,8 +1,6 @@
 # My App
 
-An app built with [Builder.io](https://www.builder.io) on the
-[Agent-Native](https://agent-native.com?utm_source=github&utm_medium=referral&utm_content=fusion-starter-readme) framework. Replace this paragraph with
-what the app does and who it's for.
+CrimePulse is a legal information app for people who want to understand what happened to them. Users describe an incident in plain language and get matching offences from Indian law, with the relevant act and section and the filing documents that may apply. Lawyers and admins have separate sign-in and access. It is built with React, TypeScript, and PostgreSQL.
 
 ## Develop locally
 
